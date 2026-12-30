@@ -2669,7 +2669,7 @@
           body: JSON.stringify(booking)
         });
         if (!result.id || result.room !== booking.room) throw new Error('Нет подтверждения записи');
-        return result.id;
+        return result;
       }
 
       function renderRoomChips() {
@@ -2814,34 +2814,6 @@
       // Модальные окна с блокировкой прокрутки и Escape
       const bookingModal = document.getElementById('booking-modal');
       const legalModal = document.getElementById('legal-modal');
-
-      // =========================================================
-      // ПУШ-УВЕДОМЛЕНИЯ О БРОНЯХ (NTFY.SH)
-      // =========================================================
-      const NTFY_TOPIC = 'u-arama-hotel-shakhty-94';
-
-      function sendPushNotification(booking, bookingId) {
-        // Тема видна в исходном коде сайта. Контакты и комментарии гостей остаются в таблице.
-        const test = booking.name === 'ТЕСТ — не бронировать';
-        const payload = {
-          topic: NTFY_TOPIC,
-          title: test ? 'ТЕСТ — не бронировать' : `Новая заявка · ${booking.room}`,
-          message: test
-            ? `Проверка сайта · ${bookingId}. Звонить не нужно. Заявку можно отклонить.`
-            : `Заявка ${bookingId}. Проверьте даты и контакты гостя в Google Таблице.`,
-          priority: test ? 2 : 5,
-          tags: ['hotel', 'bell']
-        };
-        fetch('https://ntfy.sh', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-          keepalive: true
-        }).then(response => {
-          if (!response.ok) console.warn('Уведомление не доставлено:', response.status);
-          else if (test) console.info('Сервис уведомлений принял тестовое сообщение');
-        }).catch(() => console.warn('Сервис уведомлений недоступен'));
-      }
 
       const syncBodyLock = () => {
         const hasOpenModal = document.querySelector('.modal-backdrop.is-open');
@@ -3019,11 +2991,22 @@
       });
 
       let successTimer;
-      function showBookingSuccessToast(msg) {
+      function showBookingSuccessToast(result) {
         const toast = document.getElementById('booking-success-toast');
         const textEl = document.getElementById('booking-success-toast-text');
         if (!toast) return;
-        if (textEl && msg) textEl.textContent = msg;
+        if (!textEl) return;
+        textEl.textContent = 'Заявка ' + result.id + ' получена. ';
+        if (result.notified) {
+          textEl.append('Администратор свяжется с вами для подтверждения брони.');
+        } else {
+          const contact = contactForRoom(selectedRoom);
+          const link = document.createElement('a');
+          link.href = contact.phoneHref;
+          link.textContent = contact.phone;
+          link.className = 'underline whitespace-nowrap';
+          textEl.append('Для подтверждения позвоните по номеру ', link);
+        }
         toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
         toast.classList.add('opacity-100', 'translate-y-0');
         if (window.lucide) lucide.createIcons();
@@ -3031,7 +3014,7 @@
         successTimer = setTimeout(() => {
           toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
           toast.classList.remove('opacity-100', 'translate-y-0');
-        }, 8000);
+        }, result.notified ? 8000 : 20000);
       }
 
       function showBookingError(message, withPhone = false) {
@@ -3092,13 +3075,12 @@
             comment: fields.get('comment').trim()
           };
           submitBtn.textContent = 'Отправляем заявку…';
-          const bookingId = await sendBookingToGoogleSheet(booking);
-          sendPushNotification(booking, bookingId);
+          const receipt = await sendBookingToGoogleSheet(booking);
           closeModal(bookingModal);
           bookingForm.reset();
           checkinInput.value = checkoutInput.value = hourlyDateInput.value = '';
           setTariff('daily');
-          showBookingSuccessToast(`Заявка ${bookingId} получена. Администратор свяжется с вами для подтверждения брони.`);
+          showBookingSuccessToast(receipt);
         } catch {
           if (!bookingModal.classList.contains('is-open')) openModal(bookingModal);
           showBookingError('Не удалось подтвердить получение заявки. Чтобы уточнить статус, позвоните по номеру', true);

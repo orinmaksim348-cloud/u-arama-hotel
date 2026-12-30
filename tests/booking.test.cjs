@@ -12,12 +12,15 @@ const html = source('index.html');
 const rooms = vm.runInNewContext(html.match(/const ROOMS = (\[[\s\S]*?\n    \]);/)[1]);
 const online = rooms.filter(r => !r.phoneOnly);
 
-function mockService() {
+function mockService(pushStatus = 200) {
   const sheets = [];
+  const alerts = [];
+  const cache = new Map();
   const ss = { getSheets: () => sheets, getSpreadsheetTimeZone: () => 'Europe/Moscow' };
   const ctx = vm.createContext({
     SpreadsheetApp: {
       getActiveSpreadsheet: () => ss,
+      flush() {},
       newDataValidation: () => ({
         requireValueInList() { return this; }, setAllowInvalid() { return this; }, build() {}
       })
@@ -26,7 +29,20 @@ function mockService() {
       MimeType: { JSON: 'json' },
       createTextOutput: json => ({ setMimeType: () => JSON.parse(json) })
     },
-    Utilities: { formatDate: (_date, _zone, fmt) => fmt === 'yyyy-MM-dd' ? '2030-01-01' : '20300101-123456' }
+    PropertiesService: { getScriptProperties: () => ({ getProperty: () => 'local-test' }) },
+    CacheService: { getScriptCache: () => ({ get: key => cache.get(key), put: (k, v) => cache.set(k, v) }) },
+    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    UrlFetchApp: { fetch(url, options) {
+      alerts.push({ payload: JSON.parse(options.payload), recorded: sheets.some(s => s.rows.length) });
+      return {
+        getResponseCode: () => pushStatus,
+        getContentText: () => JSON.stringify({ event: 'message', id: 'test', topic: 'local-test' })
+      };
+    } },
+    Utilities: {
+      getUuid: () => 'abcd',
+      formatDate: (_date, _zone, fmt) => fmt === 'yyyy-MM-dd' ? '2030-01-01' : '20300101-123456'
+    }
   });
   vm.runInContext(script, ctx);
   for (const room of online) {
@@ -44,7 +60,7 @@ function mockService() {
     name: 'Проверка', phone: '+70000000000', room: online[0].title,
     tariff: 'daily', checkin: '2030-01-10', checkout: '2030-01-12', ...overrides
   }) } });
-  return { sheets, post, get: () => ctx.doGet() };
+  return { sheets, post, alerts, get: () => ctx.doGet() };
 }
 
 test('В календаре ровно пять гостиничных вариантов, заявки попадают на свои листы', () => {
@@ -103,4 +119,27 @@ test('Почасовая бронь, неверный период, прошед
   assert.equal(post({ checkin: '2029-12-31', checkout: '2030-01-01' }).status, 'error');
   assert.equal(post({ checkin: '2030-02-29', checkout: '2030-03-01' }).status, 'error');
   assert.equal(post({ checkout: '2030-01-10' }).status, 'error');
+});
+
+test('Уведомление отправляется после записи, без имени, телефона и комментария', () => {
+  const { post, alerts } = mockService();
+  assert.equal(post({ room: '1-комнатная квартира' }).status, 'error');
+  assert.equal(alerts.length, 0);
+  const result = post({ name: 'Имя гостя', comment: 'Личные данные' });
+  assert.equal(result.notified, true);
+  assert.equal(alerts.length, 1);
+  assert.ok(alerts[0].recorded);
+  assert.ok(alerts[0].payload.message.includes(result.id));
+  assert.ok(alerts[0].payload.title.includes(result.room));
+  assert.doesNotMatch(JSON.stringify(alerts), /Имя гостя|Личные данные|70000000000/);
+  post({ name: 'ТЕСТ — не бронировать' });
+  assert.equal(alerts[1].payload.title, 'ТЕСТ — не бронировать');
+});
+
+test('Сбой уведомления не отменяет запись в таблице', () => {
+  const { post, sheets } = mockService(503);
+  const result = post({});
+  assert.equal(result.status, 'success');
+  assert.equal(result.notified, false);
+  assert.equal(sheets[0].rows.length, 1);
 });

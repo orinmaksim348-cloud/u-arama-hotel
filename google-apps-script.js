@@ -5,6 +5,7 @@
  * и блокировки занятых дат на сайте.
  * ===================================================================
  * 
+ * @OnlyCurrentDoc
  * Инструкция по обновлению веб-приложения находится в GOOGLE_SHEETS_SETUP.md.
  */
 
@@ -55,13 +56,14 @@ function doPost(e) {
     var roomTitle = String(data.room || '').trim();
     var room = ROOMS_CONFIG.find(function(item) { return item.name === roomTitle; });
     if (!room) throw new Error('Для этого объекта нет онлайн-бронирования');
-    if (!String(data.name || '').trim() || !String(data.phone || '').trim()) {
+    var phone = String(data.phone || '').trim();
+    if (!String(data.name || '').trim() || !/^[+\d\s().-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ''))) {
       throw new Error('Не указаны имя или телефон');
     }
 
     var now = new Date();
     var dateOrder = Utilities.formatDate(now, 'GMT+3', 'dd.MM.yyyy HH:mm');
-    var bookingId = 'UA-' + Utilities.formatDate(now, 'GMT+3', 'yyyyMMdd-HHmmss');
+    var bookingId = 'UA-' + Utilities.formatDate(now, 'GMT+3', 'yyyyMMdd-HHmmss') + '-' + Utilities.getUuid().slice(0, 4);
 
     var isHourly = data.tariff === 'hourly' || (data.tariffLine && String(data.tariffLine).indexOf('По часам') !== -1);
     var tariffName = isHourly ? 'По часам' : 'Посуточно';
@@ -85,7 +87,7 @@ function doPost(e) {
       bookingId,
       dateOrder,
       sheetText(data.name),
-      sheetText(data.phone),
+      sheetText(phone),
       tariffName,
       checkinVal,
       isHourly ? sheetText(checkoutVal) : checkoutVal,
@@ -95,38 +97,94 @@ function doPost(e) {
       sheetText(data.comment)
     ];
 
-    sheet.appendRow(newRow);
+    var lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      sheet.appendRow(newRow);
+      SpreadsheetApp.flush();
+      // Сбой оформления не должен приводить к повторной заявке после записи строки.
+      try {
+        formatBookingRow_(sheet, sheet.getLastRow());
+      } catch (formatError) {
+        console.warn('Не удалось оформить строку ' + bookingId);
+      }
+    } finally {
+      lock.releaseLock();
+    }
 
-    // Добавляем выпадающий список для колонки «Статус» в новой строке
-    var lastRow = sheet.getLastRow();
-    var statusCell = sheet.getRange(lastRow, 10);
-    var rule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(['Ожидание', 'Забронировано', 'Отклонено'], true)
-      .setAllowInvalid(true)
-      .build();
-    statusCell.setDataValidation(rule);
-
-    // Задаем текстовый формат для ячейки телефона (колонка 4)
-    sheet.getRange(lastRow, 4).setNumberFormat('@');
-
-    // Выравнивание и форматирование новой строки
-    sheet.getRange(lastRow, 1, 1, HEADERS.length).setVerticalAlignment('middle');
-    sheet.getRange(lastRow, 1, 1, HEADERS.length).setFontFamily('Arial');
-    sheet.setRowHeight(lastRow, 28);
-
+    var notified = notifyBooking_(roomTitle, bookingId, data.name === 'ТЕСТ — не бронировать');
     return ContentService.createTextOutput(JSON.stringify({
       status: 'success',
       id: bookingId,
       room: roomTitle,
-      message: 'Бронирование успешно добавлено со статусом Ожидание'
+      notified: notified,
+      message: 'Заявка получена и ожидает подтверждения'
     })).setMimeType(ContentService.MimeType.JSON);
 
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({
       status: 'error',
-      message: err.toString()
+      message: 'Не удалось сохранить заявку. Проверьте даты и контактные данные.'
     })).setMimeType(ContentService.MimeType.JSON);
   }
+}
+
+// Уведомляем владельца только с сервера и только после записи заявки.
+// Не передаём в ntfy данные, которые ввёл гость. Тему берём из настроек проекта.
+function notifyBooking_(roomTitle, bookingId, test) {
+  try {
+    var topic = PropertiesService.getScriptProperties().getProperty('NTFY_TOPIC');
+    if (!topic) throw new Error('Не настроена тема');
+    // Ограничиваем частоту уведомлений, сохраняя все поступившие заявки.
+    var cache = CacheService.getScriptCache();
+    var key = 'alerts:' + Math.floor(Date.now() / 60000);
+    var count = Number(cache.get(key) || 0);
+    if (count >= 10) return false;
+    cache.put(key, String(count + 1), 65);
+
+    var payload = {
+      topic: topic,
+      title: test ? 'ТЕСТ — не бронировать' : 'Новая заявка · ' + roomTitle,
+      message: test
+        ? 'Проверка сайта · ' + bookingId + '. Звонить не нужно. Заявку можно отклонить.'
+        : 'Заявка ' + bookingId + '. Проверьте даты и контакты гостя в Google Таблице.',
+      priority: test ? 2 : 5,
+      tags: ['hotel', 'bell']
+    };
+    var response = UrlFetchApp.fetch('https://ntfy.sh/', {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+    if (response.getResponseCode() !== 200) {
+      console.warn('ntfy HTTP ' + response.getResponseCode());
+      return false;
+    }
+    var result = JSON.parse(response.getContentText());
+    return result.event === 'message' && !!result.id && result.topic === topic;
+  } catch (err) {
+    console.warn('Уведомление не подтверждено для ' + bookingId);
+    return false;
+  }
+}
+
+function formatBookingRow_(sheet, lastRow) {
+
+  var statusCell = sheet.getRange(lastRow, 10);
+  var rule = SpreadsheetApp.newDataValidation()
+    .requireValueInList(['Ожидание', 'Забронировано', 'Отклонено'], true)
+    .setAllowInvalid(true)
+    .build();
+  statusCell.setDataValidation(rule);
+
+  // Задаем текстовый формат для ячейки телефона (колонка 4)
+  sheet.getRange(lastRow, 4).setNumberFormat('@');
+
+  // Выравнивание и форматирование новой строки
+  sheet.getRange(lastRow, 1, 1, HEADERS.length).setVerticalAlignment('middle');
+  sheet.getRange(lastRow, 1, 1, HEADERS.length).setFontFamily('Arial');
+  sheet.setRowHeight(lastRow, 28);
 }
 
 /**
@@ -156,7 +214,7 @@ function doGet(e) {
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({
       status: 'error',
-      message: err.toString()
+      message: 'Не удалось прочитать календарь.'
     })).setMimeType(ContentService.MimeType.JSON);
   }
 }
