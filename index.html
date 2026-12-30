@@ -60,6 +60,8 @@
       box-shadow: 0 20px 48px -12px rgba(11, 31, 68, 0.22), 0 4px 12px -2px rgba(11, 31, 68, 0.08) !important;
       width: 312px !important;
       max-width: calc(100vw - 24px) !important;
+      max-height: calc(100dvh - 16px);
+      overflow-y: auto;
       padding: 10px !important;
       z-index: 9999 !important;
     }
@@ -502,11 +504,13 @@
 
     /* Модальные окна и мобильное меню */
     .modal-backdrop {
+      visibility: hidden;
       opacity: 0;
       pointer-events: none;
       transition: opacity 260ms ease;
     }
     .modal-backdrop.is-open {
+      visibility: visible;
       opacity: 1;
       pointer-events: auto;
     }
@@ -650,6 +654,11 @@
       filter: invert(0.9) hue-rotate(180deg) brightness(0.94) contrast(0.94);
     }
 
+    #site-header:not(.viewing-apartments) #apartment-call,
+    #site-header.viewing-apartments [data-action="open-booking"] {
+      display: none;
+    }
+
     /* Подчёркивание ссылок меню + активное состояние scroll-spy */
     .nav-link {
       position: relative;
@@ -717,24 +726,18 @@
       <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-brand-900/80 dark:text-slate-300" aria-label="Основная навигация">
         <a href="#about" data-spy-link="about" class="nav-link hover:text-brand-600 dark:hover:text-brand-400 transition-colors">О нас</a>
         <a href="#catalog" data-spy-link="catalog" class="nav-link hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Каталог</a>
+        <a href="#apartments" data-spy-link="apartments" class="nav-link hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Квартиры посуточно Шахты</a>
         <a href="#contacts" data-spy-link="contacts" class="nav-link hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Контакты</a>
       </nav>
 
-      <!-- Правые кнопки (десктоп) -->
-      <div class="hidden lg:flex items-center gap-2.5 shrink-0">
-        <button type="button" data-action="open-booking" class="btn-sheen inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20">
-          <i data-lucide="calendar-check" class="w-4 h-4"></i>
-          <span>Забронировать</span>
-        </button>
-      </div>
-
-      <!-- Правые кнопки (планшет и мобильные — без бургер-меню, увеличенная кнопка бронирования) -->
-      <div class="flex lg:hidden items-center gap-2 shrink-0">
-        <button type="button" data-action="open-booking" class="btn-sheen inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 min-h-[44px] rounded-2xl sm:rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm shadow-brand-600/25">
-          <i data-lucide="calendar-check" class="w-4 h-4 shrink-0"></i>
-          <span>Забронировать</span>
-        </button>
-      </div>
+      <button type="button" data-action="open-booking" class="btn-sheen inline-flex items-center gap-2 shrink-0 px-3 sm:px-4 py-2.5 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm shadow-brand-600/25">
+        <i data-lucide="calendar-check" class="w-4 h-4"></i>
+        <span>Забронировать</span>
+      </button>
+      <a id="apartment-call" href="tel:+79044444491" class="btn-sheen inline-flex items-center gap-2 shrink-0 px-3 sm:px-4 py-2.5 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm shadow-brand-600/25">
+        <i data-lucide="phone" class="w-4 h-4"></i>
+        <span>+7 904 444 44 91</span>
+      </a>
     </div>
   </header>
 
@@ -748,10 +751,12 @@
           <div class="lg:col-span-7 space-y-3.5 sm:space-y-5">
           <!-- Заголовок и текст (укрупнённый на мобильных + компактные 5 звёзд со ссылкой на Яндекс Карты) -->
           <div class="hero-stagger hero-stagger-2 space-y-2.5 sm:space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-[11px] sm:text-sm font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-brand-600">
-                Гостевые дома · г. Шахты
-              </p>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <a href="#apartments" class="inline-flex items-center gap-1.5 min-h-[42px] px-2.5 sm:px-4 py-2 rounded-xl border border-brand-200 bg-white hover:bg-brand-100 text-brand-700 text-xs sm:text-sm font-bold transition-colors dark:bg-slate-800 dark:border-slate-700 dark:text-brand-300">
+                <i data-lucide="house" class="w-4 h-4"></i>
+                Квартиры посуточно Шахты
+                <i data-lucide="arrow-down" class="hidden sm:block w-4 h-4"></i>
+              </a>
               <a
                 href="https://yandex.ru/maps/org/u_arama/34994172858/"
                 target="_blank"
@@ -1192,7 +1197,7 @@
       </div>
     </section>
 
-        <!-- 3. КАТАЛОГ КВАРТИР И АПАРТАМЕНТОВ -->
+    <!-- 3. КАТАЛОГ КВАРТИР И АПАРТАМЕНТОВ -->
     <section id="catalog" class="pt-7 pb-10 sm:pt-10 sm:pb-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="reveal mb-5 sm:mb-7 flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -1205,7 +1210,11 @@
           </p>
         </div>
 
-
+        <nav class="flex flex-wrap gap-2 mb-6" aria-label="Разделы каталога">
+          <a href="#sovetskaya" class="px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-800 hover:bg-brand-100 dark:bg-slate-800 dark:text-brand-300">У Арама</a>
+          <a href="#tyumenskiy" class="px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-800 hover:bg-brand-100 dark:bg-slate-800 dark:text-brand-300">Арт Апарт</a>
+          <a href="#apartments" class="px-3 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700">Квартиры посуточно Шахты</a>
+        </nav>
 
         <!-- Карточки рендерятся из массива ROOMS с реальными фото и слайдерами -->
         <div id="rooms-grid" class="space-y-9 sm:space-y-12"></div>
@@ -1410,16 +1419,16 @@
     id="booking-success-toast"
     role="status"
     aria-live="polite"
-    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 inline-flex items-center gap-2.5 px-5 py-3.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-2xl backdrop-blur-md border border-white/10 dark:border-slate-800/20 max-w-[92vw]"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 w-max z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 inline-flex items-center gap-2.5 px-5 py-3.5 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-2xl backdrop-blur-md border border-white/10 dark:border-slate-800/20 max-w-[92vw]"
   >
     <div class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-xs">
       <i data-lucide="check" class="w-4 h-4"></i>
     </div>
-    <span id="booking-success-toast-text">Заявка успешно отправлена! Мы свяжемся с вами в течение 5 минут.</span>
+    <span id="booking-success-toast-text">Заявка получена. Администратор свяжется с вами для подтверждения брони.</span>
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО: БРОНИРОВАНИЕ (Обновлённый лаконичный дизайн) -->
-  <div id="booking-modal" class="modal-backdrop fixed inset-0 z-50 bg-brand-950/65 backdrop-blur-[4px] flex items-end sm:items-center justify-center p-0 sm:p-4" aria-hidden="true">
+  <div id="booking-modal" role="dialog" aria-modal="true" aria-label="Бронирование" class="modal-backdrop fixed inset-0 z-50 bg-brand-950/65 backdrop-blur-[4px] flex items-end sm:items-center justify-center p-0 sm:p-4" aria-hidden="true">
     <div class="modal-panel bg-white dark:bg-[#0F182B] rounded-t-[28px] sm:rounded-[28px] max-w-[460px] w-full shadow-2xl border-t sm:border border-brand-100/90 dark:border-slate-800 max-h-[92dvh] overflow-y-auto">
       <!-- Верхняя полоса-ручка на мобильном -->
       <div class="pt-3 sm:hidden">
@@ -1432,7 +1441,7 @@
           <div class="brand-logo-slot w-10 h-10 rounded-xl overflow-hidden bg-white ring-1 ring-slate-200/90 dark:ring-slate-700 shrink-0 shadow-xs"></div>
           <div class="min-w-0">
             <h3 class="text-lg font-extrabold text-brand-900 dark:text-white tracking-tight leading-tight">Бронирование</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">Ответим и подтвердим за 5 минут</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Бронь подтвердит администратор</p>
           </div>
         </div>
         <button type="button" data-close="booking-modal" aria-label="Закрыть окно бронирования" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition-colors">
@@ -1443,7 +1452,7 @@
       <div class="px-5 sm:px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-6 space-y-4">
         <!-- Карточка выбранной квартиры (вместо выпадающего списка) -->
         <div id="booking-room-summary" class="p-4 rounded-2xl bg-gradient-to-br from-brand-50 via-brand-50/50 to-white dark:from-slate-800/90 dark:via-slate-800/60 dark:to-slate-900 border border-brand-200/80 dark:border-slate-700/90">
-          <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-col min-[420px]:flex-row min-[420px]:items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-2 mb-1">
                 <span id="summary-room-badge" class="px-2 py-0.5 rounded-md bg-brand-600 text-white text-[10px] font-bold uppercase tracking-wider"></span>
@@ -1455,8 +1464,8 @@
                 <span id="summary-room-address"></span>
               </div>
             </div>
-            <div class="text-right shrink-0">
-              <div id="summary-room-price" class="text-base font-extrabold text-brand-600 dark:text-brand-400 leading-tight"></div>
+            <div class="flex items-center gap-2 min-[420px]:block min-[420px]:text-right min-[420px]:max-w-[135px] shrink-0">
+              <div id="summary-room-price" class="whitespace-nowrap text-base font-extrabold text-brand-600 dark:text-brand-400 leading-tight"></div>
               <div id="summary-room-unit" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
             </div>
           </div>
@@ -1464,7 +1473,7 @@
           <div class="mt-2.5 pt-2.5 border-t border-brand-200/60 dark:border-slate-700/70 flex items-center justify-between gap-2">
             <span id="summary-stay-calc" class="text-xs font-semibold text-brand-800 dark:text-brand-300"></span>
             <button type="button" id="toggle-room-picker" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline focus:outline-none">
-              Выбрать другую
+              Сменить номер
             </button>
           </div>
 
@@ -1477,7 +1486,7 @@
           <input type="hidden" id="client-guests" name="guests" value="2" />
           <input type="hidden" id="client-tariff" name="tariff" value="daily" />
 
-          <!-- Выбор формата: Посуточно или По часам (для студий, 1- и 2-комнатных) -->
+          <!-- Выбор формата: Посуточно или По часам (для студий и 2-комнатных) -->
           <div id="tariff-selector-block">
             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
               Формат проживания
@@ -1572,14 +1581,17 @@
               </div>
             </div>
 
-            <!-- Предупреждение о конфликте дат -->
-            <div id="room-date-error" class="hidden mt-2.5 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-800 dark:text-rose-200 flex items-start gap-2">
-              <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"></i>
-              <span id="room-date-error-text">Выбранная дата уже забронирована. Пожалуйста, укажите свободные даты.</span>
+            <div class="mt-2 text-xs font-medium text-slate-600 dark:text-slate-300" role="status" aria-live="polite">
+              <span id="availability-status"></span>
+              <button type="button" id="retry-availability" class="hidden text-brand-700 dark:text-brand-300 font-bold underline py-1">Повторить проверку</button>
+            </div>
+            <div id="room-date-error" role="alert" class="hidden mt-2.5 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-xs font-semibold text-rose-800 dark:text-rose-200">
+              <span id="room-date-error-text"></span>
+              <a class="booking-phone whitespace-nowrap underline"></a>
             </div>
 
             <!-- Количество гостей (тактильные кнопки) -->
-            <div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2">
+            <div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-700/60 flex flex-wrap items-center justify-between gap-2">
               <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-900 dark:text-slate-200">
                 <i data-lucide="users" class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400"></i>
                 <span>Гостей</span>
@@ -1600,14 +1612,14 @@
               <label class="block text-xs font-semibold text-brand-900 dark:text-slate-200 mb-1.5" for="client-name">Ваше имя *</label>
               <div class="relative">
                 <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="client-name" name="name" type="text" required placeholder="Иван" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900 focus:bg-white dark:focus:bg-slate-900 text-brand-900 dark:text-white text-base sm:text-sm focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900 transition-colors" />
+                <input id="client-name" name="name" type="text" required maxlength="100" autocomplete="name" placeholder="Иван" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900 focus:bg-white dark:focus:bg-slate-900 text-brand-900 dark:text-white text-base sm:text-sm focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900 transition-colors" />
               </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-brand-900 dark:text-slate-200 mb-1.5" for="client-phone">Телефон *</label>
               <div class="relative">
                 <i data-lucide="phone" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="client-phone" name="phone" type="tel" required placeholder="+7 900 000 00 00" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900 focus:bg-white dark:focus:bg-slate-900 text-brand-900 dark:text-white text-base sm:text-sm focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900 transition-colors" />
+                <input id="client-phone" name="phone" type="tel" required maxlength="32" autocomplete="tel" placeholder="+7 900 000 00 00" class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900 focus:bg-white dark:focus:bg-slate-900 text-brand-900 dark:text-white text-base sm:text-sm focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900 transition-colors" />
               </div>
             </div>
           </div>
@@ -1615,7 +1627,7 @@
           <!-- Комментарий -->
           <div>
             <label class="block text-xs font-semibold text-brand-900 dark:text-slate-200 mb-1.5" for="client-comment">Пожелания к заезду</label>
-            <textarea id="client-comment" name="comment" rows="2" placeholder="Например, ориентировочное время заезда..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900 focus:bg-white dark:focus:bg-slate-900 text-brand-900 dark:text-white text-base sm:text-sm focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900 transition-colors resize-none"></textarea>
+            <textarea id="client-comment" name="comment" maxlength="1000" rows="2" placeholder="Например, ориентировочное время заезда..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900 focus:bg-white dark:focus:bg-slate-900 text-brand-900 dark:text-white text-base sm:text-sm focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 dark:focus:ring-brand-900 transition-colors resize-none"></textarea>
           </div>
 
           <!-- Обязательный пустой чекбокс согласия на обработку персональных данных -->
@@ -1635,8 +1647,12 @@
             </span>
           </label>
 
+          <div id="booking-error" role="alert" class="hidden rounded-xl p-3 text-sm text-rose-800 bg-rose-50 dark:text-rose-200 dark:bg-rose-950">
+            <span id="booking-error-text"></span>
+            <a class="booking-phone font-bold whitespace-nowrap underline"></a>
+          </div>
           <button type="submit" id="booking-submit-btn" class="btn-sheen w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2">
-            <span>Подтвердить бронирование</span>
+            <span>Отправить заявку</span>
           </button>
         </form>
       </div>
@@ -1768,16 +1784,17 @@
       {
         id: 'room-1',
         category: '1room',
+        phoneOnly: true,
         addressKey: 'sovetskaya',
         addressBadge: 'ул. Советская, 94',
-        addressFull: 'У Арама · ул. Советская, 94',
-        badge: '1 комнатная',
+        addressFull: 'ул. Советская, 94',
+        badge: '1 комната',
         title: '1-комнатная квартира',
         price: 2200,
         priceUnit: 'за сутки',
         baseGuests: 2,
         extraGuestPrice: 0,
-        allowHourly: true,
+        allowHourly: false,
         guests: '2 спальных места',
         defaultGuests: '2',
         feature: 'Кухня и стиральная машина',
@@ -1818,15 +1835,16 @@
       {
         id: 'room-3-comfort',
         category: 'family',
+        phoneOnly: true,
         addressKey: 'sovetskaya',
         addressBadge: 'ул. Советская, 94',
-        addressFull: 'У Арама · ул. Советская, 94',
-        badge: '3-х комнатная',
-        title: '3-х комнатная комфорт',
+        addressFull: 'ул. Советская, 94',
+        badge: '3 комнаты',
+        title: 'Трёхкомнатная квартира',
         price: 3500,
         priceUnit: 'за сутки',
         baseGuests: 2,
-        extraGuestPrice: 350,
+        extraGuestPrice: 0,
         allowHourly: false,
         guests: 'До 8 гостей',
         defaultGuests: '2',
@@ -1925,9 +1943,11 @@
     // =========================================================
     // 3. ДВА РЕАЛЬНЫХ АДРЕСА В ШАХТАХ
     // =========================================================
+    const BOOKABLE_ROOMS = ROOMS.filter(room => !room.phoneOnly);
     const MAP_POINTS = [
       {
         id: 'point-1',
+        addressKey: 'sovetskaya',
         name: 'Гостевой дом «У Арама»',
         address: 'Ростовская область, Шахты, Советская улица, 94',
         phone: '+7 904 444 44 91',
@@ -1937,6 +1957,7 @@
       },
       {
         id: 'point-2',
+        addressKey: 'tyumenskiy',
         name: 'Гостевой дом «Арт Апарт»',
         address: 'Ростовская область, Шахты, Тюменский переулок, 21',
         phone: '+7 961 304 76 03',
@@ -2023,7 +2044,12 @@
       while (carouselTimers.length) clearInterval(carouselTimers.pop());
     }
 
+    function contactForRoom(room) {
+      return MAP_POINTS.find(point => point.addressKey === room.addressKey);
+    }
+
     function buildRoomCardHtml(room, cardIdx) {
+      const contact = contactForRoom(room);
       const slides = room.images.length ? room.images : [''];
       const slidesHtml = slides.map((src, idx) => {
         const label = (room.slideLabels && room.slideLabels[idx]) ? room.slideLabels[idx] : `Фото ${idx + 1}`;
@@ -2065,7 +2091,7 @@
         : hourlySubline;
 
       return `
-        <article class="room-card room-card-enter rounded-3xl bg-white dark:bg-[#111B2E] border border-brand-100 dark:border-slate-800 overflow-hidden flex flex-col" style="animation-delay: ${staggerDelay}ms;">
+        <article data-room-card="${room.id}" class="room-card room-card-enter rounded-3xl bg-white dark:bg-[#111B2E] border border-brand-100 dark:border-slate-800 overflow-hidden flex flex-col" style="animation-delay: ${staggerDelay}ms;">
           <div class="room-carousel relative aspect-[16/10] bg-brand-50 dark:bg-slate-900 overflow-hidden" data-count="${slides.length}">
             <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg bg-white/92 dark:bg-slate-900/90 backdrop-blur-[2px] text-[11px] font-bold text-brand-800 dark:text-brand-300 border border-brand-100 dark:border-slate-700 shadow-sm">
               ${room.badge}
@@ -2081,7 +2107,7 @@
 
           <div class="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-4">
             <div class="space-y-2.5">
-              <h3 class="text-base sm:text-lg font-bold text-brand-900 dark:text-white leading-snug">${room.title}</h3>
+              <h4 class="text-base sm:text-lg font-bold text-brand-900 dark:text-white leading-snug">${room.title}</h4>
               
               <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-800 dark:text-brand-300 bg-brand-50/80 dark:bg-slate-800/80 px-2.5 py-1 rounded-xl border border-brand-100 dark:border-slate-700">
                 <i data-lucide="map-pin" class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0"></i>
@@ -2099,60 +2125,45 @@
               <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${room.desc}</p>
             </div>
 
-            <div class="pt-4 border-t border-brand-100 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div class="pt-4 border-t border-brand-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div class="text-lg sm:text-xl font-extrabold text-brand-900 dark:text-white">${room.extraGuestPrice ? '' : 'от '}${room.price.toLocaleString('ru-RU')} ₽ <span class="text-xs font-normal text-slate-500 dark:text-slate-400">/ сутки</span></div>
                 ${priceNoteHtml}
               </div>
-              <button type="button" data-action="open-booking" data-room-id="${room.id}" data-room="${room.title}" class="btn-sheen px-4 py-2.5 min-h-[42px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shrink-0">
-                Забронировать
-              </button>
+              ${room.phoneOnly
+                ? `<a href="${contact.phoneHref}" aria-label="Позвонить по номеру ${contact.phone}, ${room.title}" class="btn-sheen inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold whitespace-nowrap">
+                    <i data-lucide="phone" class="w-4 h-4"></i>${contact.phone}
+                  </a>`
+                : `<button type="button" data-action="open-booking" data-room-id="${room.id}" class="btn-sheen px-4 py-2.5 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shrink-0">
+                    Забронировать
+                  </button>`}
             </div>
           </div>
         </article>
       `;
     }
 
-    function renderRooms(filter = 'all') {
+    function renderRooms() {
       clearCarouselTimers();
       const grid = document.getElementById('rooms-grid');
-      const filtered = filter === 'all'
-        ? ROOMS
-        : (filter === 'addr-sovetskaya'
-            ? ROOMS.filter(r => r.addressKey === 'sovetskaya')
-            : (filter === 'addr-tyumenskiy'
-                ? ROOMS.filter(r => r.addressKey === 'tyumenskiy')
-                : ROOMS.filter(r => r.category === filter)));
-
-      const addressGroups = [
-        {
-          key: 'sovetskaya',
-          title: 'Гостевой дом «У Арама»',
-          address: 'ул. Советская, 94',
-          subtitle: 'Центр города · 8 км от трассы М-4',
-          phone: '+7 904 444 44 91'
-        },
-        {
-          key: 'tyumenskiy',
-          title: 'Гостевой дом «Арт Апарт»',
-          address: 'пер. Тюменский, 21',
-          subtitle: '4–5 км от трассы М-4',
-          phone: '+7 961 304 76 03'
-        }
+      const groups = [
+        { key: 'sovetskaya', subtitle: 'Центр города · 8 км от трассы М-4' },
+        { key: 'tyumenskiy', subtitle: '4–5 км от трассы М-4' },
+        { key: 'apartments', title: 'Квартиры посуточно Шахты', subtitle: 'Бронирование только по телефону' }
       ];
 
       let runningIdx = 0;
-      const sectionsHtml = addressGroups.map((group, groupIdx) => {
-        const groupRooms = filtered.filter(r => r.addressKey === group.key);
+      const sectionsHtml = groups.map((group, groupIdx) => {
+        const groupRooms = ROOMS.filter(room => (room.phoneOnly ? 'apartments' : room.addressKey) === group.key);
         if (!groupRooms.length) return '';
-
+        const contact = contactForRoom(groupRooms[0]);
         const cardsHtml = groupRooms.map(room => buildRoomCardHtml(room, runningIdx++)).join('');
         const dividerClass = groupIdx > 0
           ? 'pt-8 sm:pt-10 border-t border-brand-100 dark:border-slate-800'
           : '';
 
         return `
-          <div class="${dividerClass} space-y-4 sm:space-y-5">
+          <section id="${group.key}" aria-labelledby="${group.key}-title" class="${dividerClass} space-y-4 sm:space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-brand-50 dark:bg-brand-900/40 border border-brand-200/80 dark:border-brand-700/60 flex items-center justify-center shrink-0">
@@ -2160,21 +2171,21 @@
                 </div>
                 <div>
                   <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="text-lg sm:text-xl font-extrabold text-brand-900 dark:text-white tracking-tight">${group.title}</h3>
-                    <span class="px-2.5 py-0.5 rounded-lg bg-brand-50 dark:bg-slate-800 border border-brand-200/80 dark:border-slate-700 text-xs font-bold text-brand-700 dark:text-brand-300">${group.address}</span>
+                    <h3 id="${group.key}-title" class="text-lg sm:text-xl font-extrabold text-brand-900 dark:text-white tracking-tight">${group.title || contact.name}</h3>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-brand-50 dark:bg-slate-800 border border-brand-200/80 dark:border-slate-700 text-xs font-bold text-brand-700 dark:text-brand-300">${groupRooms[0].addressBadge}</span>
                   </div>
                   <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${group.subtitle}</p>
                 </div>
               </div>
-              <a href="tel:${group.phone.replace(/[^+0-9]/g, '')}" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50/80 dark:bg-slate-800/80 hover:bg-brand-100/80 dark:hover:bg-slate-800 border border-brand-100 dark:border-slate-700 text-xs font-bold text-brand-800 dark:text-brand-300 transition-colors">
+              <a href="${contact.phoneHref}" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50/80 dark:bg-slate-800/80 hover:bg-brand-100/80 dark:hover:bg-slate-800 border border-brand-100 dark:border-slate-700 text-xs font-bold text-brand-800 dark:text-brand-300 transition-colors">
                 <i data-lucide="phone-call" class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400"></i>
-                <span>${group.phone}</span>
+                <span>${contact.phone}</span>
               </a>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 ${groupRooms.length > 2 ? 'lg:grid-cols-3' : ''} gap-5 sm:gap-6">
               ${cardsHtml}
             </div>
-          </div>
+          </section>
         `;
       }).filter(Boolean).join('');
 
@@ -2290,6 +2301,7 @@
       const spyLinks = document.querySelectorAll('[data-spy-link]');
       const aboutEl = document.getElementById('about');
       const catalogEl = document.getElementById('catalog');
+      const apartmentsEl = document.getElementById('apartments');
       const contactsEl = document.getElementById('contacts');
       const headerEl = document.getElementById('site-header');
       if (!catalogEl || !contactsEl) return;
@@ -2301,12 +2313,15 @@
       let activeId = '';
       if (y > 40 && (nearBottom || (y + offset) >= contactsEl.offsetTop)) {
         activeId = 'contacts';
+      } else if (apartmentsEl && apartmentsEl.getBoundingClientRect().top <= offset) {
+        activeId = 'apartments';
       } else if (y > 40 && (y + offset) >= catalogEl.offsetTop) {
         activeId = 'catalog';
       } else if (aboutEl && y > 40 && (y + offset) >= aboutEl.offsetTop) {
         activeId = 'about';
       }
 
+      headerEl.classList.toggle('viewing-apartments', activeId === 'apartments');
       spyLinks.forEach(link => {
         link.classList.toggle('is-active', link.dataset.spyLink === activeId);
       });
@@ -2326,7 +2341,12 @@
       const guestsInput = document.getElementById('client-guests');
       const checkinInput = document.getElementById('client-checkin');
       const checkoutInput = document.getElementById('client-checkout');
-      const commentInput = document.getElementById('client-comment');
+      const bookingForm = document.getElementById('booking-form');
+      const bookingError = document.getElementById('booking-error');
+      const availabilityStatus = document.getElementById('availability-status');
+      const retryAvailability = document.getElementById('retry-availability');
+      const dateError = document.getElementById('room-date-error');
+      let submitting = false;
       const pickerChips = document.getElementById('room-picker-chips');
       const togglePickerBtn = document.getElementById('toggle-room-picker');
       const submitBtn = document.getElementById('booking-submit-btn');
@@ -2340,7 +2360,7 @@
       const hourlyDurationSelect = document.getElementById('client-hourly-duration');
 
       let currentTariff = 'daily'; // 'daily' | 'hourly'
-      let selectedRoom = ROOMS[0];
+      let selectedRoom = BOOKABLE_ROOMS[0];
 
       const formatDateYMD = (date) => {
         const y = date.getFullYear();
@@ -2349,25 +2369,23 @@
         return `${y}-${m}-${d}`;
       };
 
-      const getTodayStr = () => formatDateYMD(new Date());
-
-      const getTomorrowStr = (baseStr) => {
-        let base = new Date();
-        if (baseStr) {
-          const parts = String(baseStr).split('-');
-          if (parts.length === 3) {
-            base = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-          }
-        }
-        base.setDate(base.getDate() + 1);
-        return formatDateYMD(base);
+      // Дата заезда считается по местному времени гостевых домов в Шахтах.
+      const hotelDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow' });
+      const getTodayStr = () => hotelDate.format(new Date());
+      const getTomorrowStr = (dateStr) => {
+        const date = new Date(dateStr + 'T12:00:00');
+        date.setDate(date.getDate() + 1);
+        return formatDateYMD(date);
       };
 
       // =========================================================
       // ИНТЕГРАЦИЯ С GOOGLE ТАБЛИЦЕЙ (Apps Script Web App)
       // =========================================================
       const GOOGLE_SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbzswygMSywqmHjECSnGjeCNl_GL3PaUEhEPIcBADWSMg5SW3UUf5wcZy24t-6FkNBqxiw/exec';
-      let BOOKED_DATES_CACHE = {}; // { 'studio-comfort': { daily: [...], hourly: [...] }, ... }
+      let bookedDates = {};
+      let lastCheckedAt = 0;
+      let availabilityRequest = null;
+      let availabilityState = 'loading';
 
       // Локализация Flatpickr на русский язык
       const RussianFlatpickr = {
@@ -2398,38 +2416,9 @@
         return `${d.getDate()} ${months[d.getMonth()]}, ${days[d.getDay()]}`;
       }
 
-      function parseISODate(str) {
-        if (!str) return new Date();
-        const parts = String(str).slice(0, 10).split('-');
-        if (parts.length === 3) {
-          return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-        }
-        return new Date(str);
-      }
-
-      function formatDateISO(d) {
-        if (!d || isNaN(d.getTime())) return '';
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
-      }
-
-      function getBookedDatesForSelectedRoom() {
-        if (!selectedRoom || !BOOKED_DATES_CACHE[selectedRoom.id]) return [];
-        const roomData = BOOKED_DATES_CACHE[selectedRoom.id];
-        const list = [...(roomData.daily || []), ...(roomData.hourly || [])];
-        return Array.from(new Set(list));
-      }
-
-      function getNextAvailableDate(startFromStr, disabledList) {
-        const disabledSet = new Set(disabledList || []);
-        let d = new Date(startFromStr + 'T00:00:00');
-        if (isNaN(d.getTime())) d = new Date();
-        while (disabledSet.has(formatDateYMD(d))) {
-          d.setDate(d.getDate() + 1);
-        }
-        return formatDateYMD(d);
+      function occupiedDates() {
+        const room = bookedDates[selectedRoom.id];
+        return room ? [...new Set([...room.daily, ...room.hourly])].sort() : [];
       }
 
       function closeAllDatePickers() {
@@ -2438,149 +2427,84 @@
         hourlyPicker?.close();
       }
 
-      function updatePickerDisabledDates() {
-        const disabled = getBookedDatesForSelectedRoom();
-        if (checkinPicker) checkinPicker.set('disable', disabled);
-        if (checkoutPicker) checkoutPicker.set('disable', disabled);
-        if (hourlyPicker) hourlyPicker.set('disable', disabled);
-      }
-
-      function initFlatpickr() {
-        if (typeof flatpickr === 'undefined') return;
-        const disabled = getBookedDatesForSelectedRoom();
+      // Дата выезда не входит в оплачиваемые ночи. Можно выехать в день следующего заезда.
+      function setDateLimits(resetDefaults = false) {
         const today = getTodayStr();
-
-        if (checkinDisplayInput) {
-          checkinPicker = flatpickr(checkinDisplayInput, {
-            locale: RussianFlatpickr,
-            dateFormat: 'Y-m-d',
-            minDate: today,
-            disable: disabled,
-            disableMobile: true,
-            position: 'auto center',
-            formatDate: (date) => formatDateRu(date),
-            onChange: function(selectedDates) {
-              if (!selectedDates.length) return;
-              const dIn = selectedDates[0];
-              const inIso = formatDateISO(dIn);
-              checkinInput.value = inIso;
-              const minOutStr = getTomorrowStr(inIso);
-              if (checkoutPicker) {
-                checkoutPicker.set('minDate', minOutStr);
-              }
-              if (!checkoutInput.value || checkoutInput.value <= inIso) {
-                const nextOut = getNextAvailableDate(minOutStr, getBookedDatesForSelectedRoom());
-                const dOut = parseISODate(nextOut);
-                checkoutInput.value = formatDateISO(dOut);
-                if (checkoutPicker) checkoutPicker.setDate(dOut, false);
-                else if (checkoutDisplayInput) checkoutDisplayInput.value = formatDateRu(dOut);
-              }
-              updateStayCalculation();
-              checkDateAvailability();
-            }
-          });
+        const occupied = occupiedDates();
+        if (resetDefaults) {
+          let firstFree = today;
+          while (occupied.includes(firstFree)) firstFree = getTomorrowStr(firstFree);
+          if (!checkinInput.value || checkinInput.value < today) checkinInput.value = firstFree;
+          if (!hourlyDateInput.value || hourlyDateInput.value < today) hourlyDateInput.value = firstFree;
         }
+        const start = checkinInput.value || today;
+        const earliestDeparture = getTomorrowStr(start);
+        const nextBooking = occupied.find(day => day > start);
+        if (resetDefaults && checkoutInput.value < earliestDeparture) checkoutInput.value = earliestDeparture;
 
-        if (checkoutDisplayInput) {
-          checkoutPicker = flatpickr(checkoutDisplayInput, {
-            locale: RussianFlatpickr,
-            dateFormat: 'Y-m-d',
-            minDate: getTomorrowStr(today),
-            disable: disabled,
-            disableMobile: true,
-            position: 'auto center',
-            formatDate: (date) => formatDateRu(date),
-            onChange: function(selectedDates) {
-              if (!selectedDates.length) return;
-              const dOut = selectedDates[0];
-              checkoutInput.value = formatDateISO(dOut);
-              updateStayCalculation();
-              checkDateAvailability();
-            }
-          });
+        function sync(picker, field, value, min, max, disabled) {
+          if (picker) {
+            picker.set({ minDate: min, maxDate: max || null, disable: disabled });
+            picker.setDate(value || null, false);
+            // Если при обновлении заняли выбранную дату, оставляем её на экране с предупреждением.
+            if (value && !field.value) field.value = formatDateRu(new Date(value + 'T12:00:00'));
+          } else {
+            field.min = min;
+            field.max = max || '';
+            field.value = value;
+          }
         }
-
-        if (hourlyDateDisplayInput) {
-          hourlyPicker = flatpickr(hourlyDateDisplayInput, {
-            locale: RussianFlatpickr,
-            dateFormat: 'Y-m-d',
-            minDate: today,
-            disable: disabled,
-            disableMobile: true,
-            position: 'auto center',
-            formatDate: (date) => formatDateRu(date),
-            onChange: function(selectedDates) {
-              if (!selectedDates.length) return;
-              const d = selectedDates[0];
-              hourlyDateInput.value = formatDateISO(d);
-              updateStayCalculation();
-              checkDateAvailability();
-            }
-          });
-        }
-
-        document.getElementById('checkin-trigger-wrap')?.addEventListener('click', (e) => {
-          if (e.target !== checkinDisplayInput) checkinPicker?.open();
-        });
-        document.getElementById('checkout-trigger-wrap')?.addEventListener('click', (e) => {
-          if (e.target !== checkoutDisplayInput) checkoutPicker?.open();
-        });
-        document.getElementById('hourly-date-trigger-wrap')?.addEventListener('click', (e) => {
-          if (e.target !== hourlyDateDisplayInput) hourlyPicker?.open();
-        });
-
-        document.querySelector('#booking-modal .modal-panel')?.addEventListener('scroll', () => {
-          closeAllDatePickers();
-        }, { passive: true });
-      }
-
-      function enforceDateLimits() {
-        const today = getTodayStr();
-        const disabled = getBookedDatesForSelectedRoom();
-        const safeCheckinStr = getNextAvailableDate(today, disabled);
-        const safeCheckoutStr = getTomorrowStr(safeCheckinStr);
-        const safeCheckoutAvailable = getNextAvailableDate(safeCheckoutStr, disabled);
-
-        const currentIn = checkinInput && checkinInput.value && checkinInput.value >= today && !disabled.includes(checkinInput.value)
-          ? checkinInput.value
-          : safeCheckinStr;
-        const currentOut = checkoutInput && checkoutInput.value && checkoutInput.value > currentIn && !disabled.includes(checkoutInput.value)
-          ? checkoutInput.value
-          : safeCheckoutAvailable;
-
-        const dIn = parseISODate(currentIn);
-        const dOut = parseISODate(currentOut);
-
-        checkinInput.value = formatDateISO(dIn);
-        checkoutInput.value = formatDateISO(dOut);
-        hourlyDateInput.value = formatDateISO(dIn);
-
-        if (checkinPicker) {
-          checkinPicker.set('minDate', today);
-          checkinPicker.set('disable', disabled);
-          checkinPicker.setDate(dIn, false);
-        } else if (checkinDisplayInput) {
-          checkinDisplayInput.value = formatDateRu(dIn);
-        }
-
-        if (checkoutPicker) {
-          checkoutPicker.set('minDate', getTomorrowStr(formatDateISO(dIn)));
-          checkoutPicker.set('disable', disabled);
-          checkoutPicker.setDate(dOut, false);
-        } else if (checkoutDisplayInput) {
-          checkoutDisplayInput.value = formatDateRu(dOut);
-        }
-
-        if (hourlyPicker) {
-          hourlyPicker.set('minDate', today);
-          hourlyPicker.set('disable', disabled);
-          hourlyPicker.setDate(dIn, false);
-        } else if (hourlyDateDisplayInput) {
-          hourlyDateDisplayInput.value = formatDateRu(dIn);
-        }
-
+        sync(checkinPicker, checkinDisplayInput, checkinInput.value, today, null, occupied);
+        sync(checkoutPicker, checkoutDisplayInput, checkoutInput.value, earliestDeparture, nextBooking, []);
+        sync(hourlyPicker, hourlyDateDisplayInput, hourlyDateInput.value, today, null, occupied);
         updateStayCalculation();
         checkDateAvailability();
+      }
+
+      function initDatePicker(field, input, wrapperId) {
+        const change = value => {
+          input.value = value;
+          if (input === checkinInput && value) {
+            const blocked = occupiedDates().find(day => day > value);
+            if (checkoutInput.value <= value || (blocked && checkoutInput.value > blocked)) {
+              checkoutInput.value = getTomorrowStr(value);
+            }
+          }
+          setDateLimits();
+        };
+        const wrapper = document.getElementById(wrapperId);
+        if (typeof flatpickr !== 'function') {
+          field.type = 'date';
+          field.readOnly = false;
+          field.addEventListener('change', () => change(field.value));
+          wrapper.addEventListener('click', e => {
+            if (e.target !== field) field.showPicker?.();
+          });
+          return null;
+        }
+        const picker = flatpickr(field, {
+          locale: RussianFlatpickr,
+          dateFormat: 'Y-m-d',
+          disableMobile: true,
+          // На узком экране размещаем календарь внутри окна, не меняя внешние стили.
+          position(instance) {
+            const box = field.getBoundingClientRect();
+            const calendar = instance.calendarContainer;
+            const width = calendar.offsetWidth;
+            const height = calendar.offsetHeight;
+            const left = Math.min(innerWidth - width - 12, Math.max(12, box.left + (box.width - width) / 2));
+            const top = box.bottom + height + 12 <= innerHeight ? box.bottom + 4 : box.top - height - 4;
+            calendar.style.position = 'fixed';
+            calendar.style.left = left + 'px';
+            calendar.style.top = Math.max(8, Math.min(top, innerHeight - height - 8)) + 'px';
+          },
+          formatDate: date => formatDateRu(date),
+          onChange: dates => change(dates.length ? formatDateYMD(dates[0]) : '')
+        });
+        wrapper.addEventListener('click', e => {
+          if (e.target !== field) picker.open();
+        });
+        return picker;
       }
 
       const tariffSelectorBlock = document.getElementById('tariff-selector-block');
@@ -2604,30 +2528,9 @@
         }
 
         closeAllDatePickers();
-        if (isHourly) {
-          datesDailyGroup?.classList.add('hidden');
-          datesHourlyGroup?.classList.remove('hidden');
-          const d = parseISODate(hourlyDateInput.value || checkinInput.value || getTodayStr());
-          hourlyDateInput.value = formatDateISO(d);
-          if (hourlyPicker) hourlyPicker.setDate(d, false);
-          else if (hourlyDateDisplayInput) hourlyDateDisplayInput.value = formatDateRu(d);
-        } else {
-          datesDailyGroup?.classList.remove('hidden');
-          datesHourlyGroup?.classList.add('hidden');
-          const dIn = parseISODate(checkinInput.value || getTodayStr());
-          const dOut = parseISODate(checkoutInput.value || getTomorrowStr(checkinInput.value || getTodayStr()));
-          if (checkinPicker) checkinPicker.setDate(dIn, false);
-          else if (checkinDisplayInput) checkinDisplayInput.value = formatDateRu(dIn);
-          if (checkoutPicker) {
-            checkoutPicker.set('minDate', getTomorrowStr(formatDateISO(dIn)));
-            checkoutPicker.setDate(dOut, false);
-          } else if (checkoutDisplayInput) {
-            checkoutDisplayInput.value = formatDateRu(dOut);
-          }
-        }
-
-        updateStayCalculation();
-        checkDateAvailability();
+        datesDailyGroup.classList.toggle('hidden', isHourly);
+        datesHourlyGroup.classList.toggle('hidden', !isHourly);
+        setDateLimits();
       }
 
       tariffBtnDaily?.addEventListener('click', () => setTariff('daily'));
@@ -2659,7 +2562,7 @@
           else if (val === 'more') { hourlyTotal = 1800; durText = 'от 6 часов (договорная)'; }
 
           calcEl.textContent = `По часам (${durText}): от ${hourlyTotal.toLocaleString('ru-RU')} ₽`;
-          submitBtn.innerHTML = `<span>Подтвердить · от ${hourlyTotal.toLocaleString('ru-RU')} ₽</span>`;
+          if (!submitting) submitBtn.innerHTML = `<span>Отправить заявку · от ${hourlyTotal.toLocaleString('ru-RU')} ₽</span>`;
           return;
         }
 
@@ -2674,146 +2577,103 @@
         const extraGuests = selectedRoom.extraGuestPrice ? Math.max(0, guestCount - (selectedRoom.baseGuests || 2)) : 0;
         const nightlyPrice = selectedRoom.price + extraGuests * (selectedRoom.extraGuestPrice || 0);
         const baseTotal = nightlyPrice * nights;
-        const nWord = nights === 1 ? 'сутки' : 'суток';
+        const nWord = nights % 10 === 1 && nights % 100 !== 11 ? 'сутки' : 'суток';
         const label = `${nights} ${nWord}`;
         const prefix = (isFivePlus || !selectedRoom.extraGuestPrice) ? 'от ' : '';
 
         if (dailyNightsLabel) dailyNightsLabel.textContent = label;
         calcEl.textContent = `Итого (${label}): ${prefix}${baseTotal.toLocaleString('ru-RU')} ₽`;
-        submitBtn.innerHTML = `<span>Подтвердить · ${prefix}${baseTotal.toLocaleString('ru-RU')} ₽</span>`;
-      }
-
-      function formatRuDateBadge(isoStr) {
-        if (!isoStr) return '';
-        const parts = String(isoStr).split('-');
-        if (parts.length !== 3) return isoStr;
-        const months = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-        const mIdx = parseInt(parts[1], 10) - 1;
-        const d = parseInt(parts[2], 10);
-        return `${d} ${months[mIdx] || parts[1]}`;
-      }
-
-      function getStayDateRange(inStr, outStr) {
-        const list = [];
-        if (!inStr) return list;
-        let d = new Date(inStr + 'T00:00:00');
-        const end = outStr ? new Date(outStr + 'T00:00:00') : new Date(d.getTime() + 86400000);
-        if (isNaN(d.getTime())) return list;
-        if (isNaN(end.getTime()) || end <= d) {
-          list.push(formatDateYMD(d));
-          return list;
-        }
-        while (d < end) {
-          list.push(formatDateYMD(d));
-          d.setDate(d.getDate() + 1);
-        }
-        return list;
+        if (!submitting) submitBtn.innerHTML = `<span>Отправить заявку · ${prefix}${baseTotal.toLocaleString('ru-RU')} ₽</span>`;
       }
 
       function checkDateAvailability() {
-        const errEl = document.getElementById('room-date-error');
-        const errTextEl = document.getElementById('room-date-error-text');
-        if (!errEl || !errTextEl || !selectedRoom) return true;
-
-        const roomData = BOOKED_DATES_CACHE[selectedRoom.id];
-        if (!roomData) {
-          errEl.classList.add('hidden');
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
-          }
-          return true;
-        }
-
-        const dailyBooked = new Set(roomData.daily || []);
-        const hourlyBooked = new Set(roomData.hourly || []);
-
-        let conflict = false;
-        let conflictDate = '';
-
-        if (currentTariff === 'daily') {
-          if (checkinInput && checkinInput.value && checkoutInput && checkoutInput.value) {
-            const days = getStayDateRange(checkinInput.value, checkoutInput.value);
-            for (const d of days) {
-              if (dailyBooked.has(d)) {
-                conflict = true;
-                conflictDate = `${formatRuDateBadge(d)} (занято посуточно)`;
-                break;
-              }
-              if (hourlyBooked.has(d)) {
-                conflict = true;
-                conflictDate = `${formatRuDateBadge(d)} (занято по часам)`;
-                break;
-              }
-            }
-          }
-        } else {
-          const hVal = hourlyDateInput ? hourlyDateInput.value : '';
-          if (hVal) {
-            if (dailyBooked.has(hVal)) {
-              conflict = true;
-              conflictDate = `${formatRuDateBadge(hVal)} (занято посуточно)`;
-            } else if (hourlyBooked.has(hVal)) {
-              conflict = true;
-              conflictDate = `${formatRuDateBadge(hVal)} (занято по часам)`;
-            }
+        const hourly = currentTariff === 'hourly';
+        const start = hourly ? hourlyDateInput.value : checkinInput.value;
+        const end = hourly ? null : checkoutInput.value;
+        const data = bookedDates[selectedRoom.id];
+        const loading = availabilityState === 'loading';
+        const unavailable = !loading && (availabilityState === 'error' || !data);
+        let message = '';
+        if (unavailable) {
+          message = 'Не удалось проверить даты. Повторите проверку или позвоните по номеру';
+        } else if (!start || start < getTodayStr()) {
+          message = 'Выберите сегодняшнюю или будущую дату заезда.';
+        } else if (!hourly && (!end || end <= start)) {
+          message = 'Дата выезда должна быть позже даты заезда.';
+        } else if (!loading) {
+          const conflict = occupiedDates().find(day => hourly ? day === start : day >= start && day < end);
+          if (conflict) {
+            message = `На ${formatDateRu(new Date(conflict + 'T12:00:00'))} номер занят. Выберите другие даты или другой номер.`;
           }
         }
 
-        if (conflict) {
-          errTextEl.textContent = `Внимание: дата ${conflictDate} в этой квартире уже забронирована. Пожалуйста, выберите другие даты.`;
-          errEl.classList.remove('hidden');
-          if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.classList.add('opacity-60', 'cursor-not-allowed');
-            submitBtn.innerHTML = `<span>Выбранная дата занята</span>`;
-          }
-          if (window.lucide) lucide.createIcons();
-          return false;
-        } else {
-          errEl.classList.add('hidden');
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.classList.remove('opacity-60', 'cursor-not-allowed');
-            updateStayCalculation();
-          }
-          return true;
-        }
+        const valid = !loading && !message;
+        availabilityStatus.textContent = loading ? 'Проверяем свободные даты…' : valid ? 'На выбранные даты номер свободен' : '';
+        retryAvailability.classList.toggle('hidden', !unavailable);
+        dateError.classList.toggle('hidden', !message);
+        dateError.querySelector('.booking-phone').classList.toggle('hidden', !unavailable);
+        document.getElementById('room-date-error-text').textContent = message;
+        submitBtn.disabled = submitting || !valid;
+        submitBtn.classList.toggle('opacity-60', submitBtn.disabled);
+        submitBtn.classList.toggle('cursor-not-allowed', submitBtn.disabled);
+        return valid;
       }
 
-      async function fetchBookedDates() {
-        if (!GOOGLE_SHEET_API_URL) return;
+      async function sheetRequest(options) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 25000);
         try {
-          const res = await fetch(GOOGLE_SHEET_API_URL, { method: 'GET', cache: 'no-store' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          if (data && data.booked) {
-            BOOKED_DATES_CACHE = data.booked;
-            updatePickerDisabledDates();
-            enforceDateLimits();
-            checkDateAvailability();
-          }
-        } catch (err) {
-          console.warn('Google Sheets fetchBookedDates error:', err);
+          const response = await fetch(GOOGLE_SHEET_API_URL, { ...options, signal: controller.signal });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const data = await response.json();
+          if (data?.status !== 'success') throw new Error('Ошибка сервиса бронирования');
+          return data;
+        } finally {
+          clearTimeout(timeout);
         }
       }
 
-      function sendBookingToGoogleSheet(bookingData) {
-        if (!GOOGLE_SHEET_API_URL) return Promise.resolve();
-        return fetch(GOOGLE_SHEET_API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(bookingData)
-        }).catch(err => {
-          console.warn('Google Sheets POST error:', err);
-        });
+      function fetchBookedDates(force = false) {
+        if (availabilityRequest) return availabilityRequest;
+        if (!force && availabilityState === 'ready' && Date.now() - lastCheckedAt < 30000) {
+          return Promise.resolve();
+        }
+        availabilityState = 'loading';
+        checkDateAvailability();
+        availabilityRequest = sheetRequest({ method: 'GET', cache: 'no-store' })
+          .then(data => {
+            const next = {};
+            for (const room of BOOKABLE_ROOMS) {
+              const dates = data.booked?.[room.id];
+              if (Array.isArray(dates?.daily) && Array.isArray(dates?.hourly)) next[room.id] = dates;
+            }
+            bookedDates = next;
+            lastCheckedAt = Date.now();
+            availabilityState = 'ready';
+          })
+          .catch(() => {
+            availabilityState = 'error';
+          })
+          .finally(() => {
+            availabilityRequest = null;
+            setDateLimits();
+          });
+        return availabilityRequest;
       }
 
-
+      async function sendBookingToGoogleSheet(booking) {
+        // text/plain позволяет прочитать ответ Apps Script без предварительного OPTIONS.
+        const result = await sheetRequest({
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(booking)
+        });
+        if (!result.id || result.room !== booking.room) throw new Error('Нет подтверждения записи');
+        return result.id;
+      }
 
       function renderRoomChips() {
-        pickerChips.innerHTML = ROOMS.map(r => {
+        pickerChips.innerHTML = BOOKABLE_ROOMS.map(r => {
           const isCur = selectedRoom && r.id === selectedRoom.id;
           return `<button type="button" data-pick-room="${r.id}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition-colors ${
             isCur
@@ -2824,7 +2684,8 @@
       }
 
       function applyRoomPreset(roomObj, autoFillDetails = true) {
-        selectedRoom = roomObj || ROOMS[0];
+        if (!BOOKABLE_ROOMS.includes(roomObj)) return;
+        selectedRoom = roomObj;
         roomInput.value = selectedRoom.title;
         document.getElementById('summary-room-badge').textContent = selectedRoom.badge;
         document.getElementById('summary-room-meta').textContent = `${selectedRoom.guests} · ${selectedRoom.feature}`;
@@ -2836,7 +2697,6 @@
         const summaryAddrEl = document.getElementById('summary-room-address');
         if (summaryAddrEl) summaryAddrEl.textContent = selectedRoom.addressFull || selectedRoom.addressBadge || '';
 
-
         const hourlyAllowed = selectedRoom.allowHourly !== false;
         tariffSelectorBlock?.classList.toggle('hidden', !hourlyAllowed);
         tariffDailyOnlyNote?.classList.toggle('hidden', hourlyAllowed);
@@ -2847,11 +2707,14 @@
         if (autoFillDetails) {
           syncGuestPills(selectedRoom.defaultGuests || '2');
         }
-        updatePickerDisabledDates();
-        enforceDateLimits();
+        const contact = contactForRoom(selectedRoom);
+        document.querySelectorAll('.booking-phone').forEach(link => {
+          link.href = contact.phoneHref;
+          link.textContent = contact.phone;
+        });
+        bookingError.classList.add('hidden');
+        setDateLimits(true);
         renderRoomChips();
-        updateStayCalculation();
-        checkDateAvailability();
       }
 
       document.querySelectorAll('#guests-pills .guest-pill').forEach(btn => {
@@ -2860,26 +2723,29 @@
 
       togglePickerBtn.addEventListener('click', () => {
         const isHidden = pickerChips.classList.toggle('hidden');
-        togglePickerBtn.textContent = isHidden ? 'Выбрать другую' : 'Свернуть';
+        togglePickerBtn.textContent = isHidden ? 'Сменить номер' : 'Свернуть';
       });
 
       pickerChips.addEventListener('click', e => {
         const chip = e.target.closest('[data-pick-room]');
         if (!chip) return;
-        const found = ROOMS.find(r => r.id === chip.dataset.pickRoom);
+        const found = BOOKABLE_ROOMS.find(r => r.id === chip.dataset.pickRoom);
         if (found) {
           applyRoomPreset(found, true);
           pickerChips.classList.add('hidden');
-          togglePickerBtn.textContent = 'Выбрать другую';
+          togglePickerBtn.textContent = 'Сменить номер';
         }
       });
 
-      // Инициализируем календарь Flatpickr
-      initFlatpickr();
+      checkinPicker = initDatePicker(checkinDisplayInput, checkinInput, 'checkin-trigger-wrap');
+      checkoutPicker = initDatePicker(checkoutDisplayInput, checkoutInput, 'checkout-trigger-wrap');
+      hourlyPicker = initDatePicker(hourlyDateDisplayInput, hourlyDateInput, 'hourly-date-trigger-wrap');
+      document.querySelector('#booking-modal .modal-panel').addEventListener('scroll', closeAllDatePickers, { passive: true });
+      retryAvailability.addEventListener('click', () => fetchBookedDates(true));
 
-      applyRoomPreset(ROOMS[0], true);
+      applyRoomPreset(BOOKABLE_ROOMS[0], true);
 
-      renderRooms('all');
+      renderRooms();
       renderAddressCards();
       if (window.lucide) lucide.createIcons();
       initScrollReveal();
@@ -2954,46 +2820,27 @@
       // =========================================================
       const NTFY_TOPIC = 'u-arama-hotel-shakhty-94';
 
-      function sendPushNotification(booking) {
-        const cleanPhone = (booking.phone || '').replace(/[^0-9+]/g, '');
-        const messageParts = [
-          `👤 Имя: ${booking.name}`,
-          `📞 Телефон: ${booking.phone}`,
-          `🏠 Номер: ${booking.room}`,
-          booking.address ? `📍 Адрес: ${booking.address}` : '',
-          booking.tariffLine || '',
-          `👥 Гостей: ${booking.guests}`,
-          booking.comment ? `💬 Пожелания: ${booking.comment}` : ''
-        ].filter(Boolean);
-
+      function sendPushNotification(booking, bookingId) {
+        // Тема видна в исходном коде сайта. Контакты и комментарии гостей остаются в таблице.
+        const test = booking.name === 'ТЕСТ — не бронировать';
         const payload = {
           topic: NTFY_TOPIC,
-          title: `🔔 Новая бронь в «У Арама»: ${booking.room}!`,
-          message: messageParts.join('\n'),
-          priority: 5,
-          tags: ['hotel', 'bell', 'sparkles'],
-          click: cleanPhone ? `tel:${cleanPhone}` : undefined,
-          actions: [
-            ...(cleanPhone ? [{
-              action: 'view',
-              label: '📞 Позвонить гостю',
-              url: `tel:${cleanPhone}`
-            }] : []),
-            ...(cleanPhone ? [{
-              action: 'view',
-              label: '💬 Написать в WhatsApp',
-              url: `https://wa.me/${cleanPhone.replace('+', '')}`
-            }] : [])
-          ]
+          title: test ? 'ТЕСТ — не бронировать' : `Новая заявка · ${booking.room}`,
+          message: test
+            ? `Проверка сайта · ${bookingId}. Звонить не нужно. Заявку можно отклонить.`
+            : `Заявка ${bookingId}. Проверьте даты и контакты гостя в Google Таблице.`,
+          priority: test ? 2 : 5,
+          tags: ['hotel', 'bell']
         };
-
-        return fetch('https://ntfy.sh', {
+        fetch('https://ntfy.sh', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        }).catch(err => {
-          console.warn('Push dispatch error:', err);
-        });
+          body: JSON.stringify(payload),
+          keepalive: true
+        }).then(response => {
+          if (!response.ok) console.warn('Уведомление не доставлено:', response.status);
+          else if (test) console.info('Сервис уведомлений принял тестовое сообщение');
+        }).catch(() => console.warn('Сервис уведомлений недоступен'));
       }
 
       const syncBodyLock = () => {
@@ -3003,11 +2850,8 @@
 
       const openModal = el => {
         if (!el) return;
-        if (el === bookingModal) {
-          updatePickerDisabledDates();
-          enforceDateLimits();
-          updateStayCalculation();
-          checkDateAvailability();
+        if (el === bookingModal && !submitting) {
+          el.querySelector('.modal-panel').scrollTop = 0;
           fetchBookedDates();
         }
         el.classList.add('is-open');
@@ -3077,7 +2921,7 @@
               <p>Гостевой дом «У Арама» принимает гостей <strong>круглосуточно 24/7</strong> по предварительному согласованию. Стандартный расчётный час: заезд с 14:00, выезд до 12:00 (возможен ранний заезд или поздний выезд).</p>
 
               <h4 class="text-sm font-bold text-brand-900 dark:text-white">2. Почасовая аренда</h4>
-              <p>Для студий, 1-комнатных и 2-комнатных апартаментов доступна почасовая аренда от 3 часов (от 1 800 ₽). Трёхкомнатные апартаменты сдаются только посуточно.</p>
+              <p>Студии и двухкомнатные апартаменты можно снять от 3 часов за 1 800 ₽. Трёхкомнатные апартаменты сдаются только посуточно. Однокомнатную и трёхкомнатную квартиры на ул. Советской, 94 можно снять посуточно по телефону.</p>
 
               <h4 class="text-sm font-bold text-brand-900 dark:text-white">3. Правила дома</h4>
               <p>В помещениях запрещено курение (оборудованы зоны для курения на свежем воздухе во дворе). Просим соблюдать тишину с 23:00 до 07:00 и бережно относиться к имуществу.</p>
@@ -3123,20 +2967,23 @@
 
         const bookBtn = e.target.closest('[data-action="open-booking"]');
         if (bookBtn) {
-          const matchedRoom = bookBtn.dataset.roomId
-            ? ROOMS.find(r => r.id === bookBtn.dataset.roomId)
-            : (bookBtn.dataset.room ? ROOMS.find(r => r.title === bookBtn.dataset.room) : null);
+          if (submitting) {
+            openModal(bookingModal);
+            return;
+          }
+          const matchedRoom = BOOKABLE_ROOMS.find(r => r.id === bookBtn.dataset.roomId);
+          if (bookBtn.dataset.roomId && !matchedRoom) return;
           if (matchedRoom) {
             applyRoomPreset(matchedRoom, true);
             pickerChips.classList.add('hidden');
-            togglePickerBtn.textContent = 'Выбрать другую';
+            togglePickerBtn.textContent = 'Сменить номер';
           } else {
-            applyRoomPreset(selectedRoom || ROOMS[0], true);
+            applyRoomPreset(selectedRoom, true);
             pickerChips.classList.remove('hidden');
             togglePickerBtn.textContent = 'Свернуть';
           }
           openModal(bookingModal);
-          setTimeout(() => document.getElementById('client-name')?.focus(), 220);
+          bookingModal.querySelector('[data-close]').focus({ preventScroll: true });
           return;
         }
         const closeBtn = e.target.closest('[data-close]');
@@ -3171,6 +3018,7 @@
         }
       });
 
+      let successTimer;
       function showBookingSuccessToast(msg) {
         const toast = document.getElementById('booking-success-toast');
         const textEl = document.getElementById('booking-success-toast-text');
@@ -3179,127 +3027,84 @@
         toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
         toast.classList.add('opacity-100', 'translate-y-0');
         if (window.lucide) lucide.createIcons();
-        setTimeout(() => {
+        clearTimeout(successTimer);
+        successTimer = setTimeout(() => {
           toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
           toast.classList.remove('opacity-100', 'translate-y-0');
-        }, 4000);
+        }, 8000);
       }
 
-      function showBookingError(msg) {
-        const errBox = document.getElementById('room-date-error');
-        const errText = document.getElementById('room-date-error-text');
-        if (errBox && errText) {
-          errText.textContent = msg;
-          errBox.classList.remove('hidden');
-          if (window.lucide) lucide.createIcons();
-          errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
+      function showBookingError(message, withPhone = false) {
+        document.getElementById('booking-error-text').textContent = message;
+        bookingError.querySelector('.booking-phone').classList.toggle('hidden', !withPhone);
+        bookingError.classList.remove('hidden');
+        bookingError.scrollIntoView({ block: 'nearest' });
       }
 
-      // Формирование заявки для отправки в WhatsApp / Telegram и Google Таблицу
-      document.getElementById('booking-form').addEventListener('submit', e => {
+      function setSubmitting(busy) {
+        submitting = busy;
+        bookingForm.setAttribute('aria-busy', String(busy));
+        document.getElementById('booking-room-summary').inert = busy;
+        bookingForm.inert = busy;
+        checkDateAvailability();
+        if (!busy) updateStayCalculation();
+      }
+
+      bookingForm.addEventListener('submit', async e => {
         e.preventDefault();
-        const form = e.target;
-        const isHourly = currentTariff === 'hourly' && (!selectedRoom || selectedRoom.allowHourly !== false);
-        const today = getTodayStr();
-
-        if (isHourly) {
-          if (!hourlyDateInput.value || hourlyDateInput.value < today) {
-            hourlyDateInput.value = today;
-            showBookingError('Нельзя забронировать на прошедшую дату. Пожалуйста, укажите сегодняшнюю или будущую дату.');
-            return;
-          }
-        } else {
-          if (!form.checkin.value || form.checkin.value < today) {
-            form.checkin.value = today;
-            showBookingError('Дата заезда не может быть в прошлом.');
-            return;
-          }
-          if (!form.checkout.value || form.checkout.value <= form.checkin.value) {
-            form.checkout.value = getTomorrowStr(form.checkin.value);
-            showBookingError('Дата выезда должна быть позже даты заезда.');
-            return;
-          }
-        }
-
-        // Проверка обязательного согласия на обработку персональных данных
-        const consentCheckbox = document.getElementById('client-consent');
-        if (consentCheckbox && !consentCheckbox.checked) {
-          showBookingError('Пожалуйста, поставьте галочку согласия на обработку персональных данных (имя и номер телефона).');
-          consentCheckbox.focus();
+        if (submitting || !BOOKABLE_ROOMS.includes(selectedRoom)) return;
+        bookingError.classList.add('hidden');
+        const fields = new FormData(bookingForm);
+        const name = fields.get('name').trim();
+        const phone = fields.get('phone').trim();
+        if (!name || !/^[+\d\s().-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ''))) {
+          showBookingError('Укажите имя и номер телефона с кодом города или оператора.');
           return;
         }
-
-        // Проверка: свободна ли дата (заблокирована ли Арамом в Google Таблице)
-        if (!checkDateAvailability()) {
-          showBookingError('Внимание: выбранная дата в этой квартире уже забронирована. Пожалуйста, выберите другие свободные даты или другую квартиру.');
+        if (!fields.has('consent')) {
+          showBookingError('Подтвердите согласие на обработку персональных данных.');
           return;
         }
+        if (!checkDateAvailability()) return;
 
-        let tariffLine = '';
-        if (isHourly) {
-          const durText = (hourlyDurationSelect && hourlyDurationSelect.options[hourlyDurationSelect.selectedIndex])
-            ? hourlyDurationSelect.options[hourlyDurationSelect.selectedIndex].text
-            : '3 часа (1 800 ₽)';
-          tariffLine = `• Тариф: Почасовая аренда (${durText})\n• Дата заезда: ${hourlyDateInput.value || getTodayStr()}`;
-        } else {
-          tariffLine = `• Тариф: Посуточно\n• Заезд: ${form.checkin.value} — Выезд: ${form.checkout.value}`;
-        }
-
-        const priceCalcText = document.getElementById('summary-stay-calc')?.textContent.replace(/.*:\s*/, '') || '';
-
-        const roomAddress = selectedRoom ? (selectedRoom.addressFull || selectedRoom.addressBadge || '') : '';
-
-        const msg = [
-          'Здравствуйте! Хочу забронировать в гостевом доме «У Арама»:',
-          `• Имя: ${form.name.value.trim()}`,
-          `• Телефон: ${form.phone.value.trim()}`,
-          `• Квартира: ${form.room.value}`,
-          roomAddress ? `• Адрес: ${roomAddress}` : '',
-          tariffLine,
-          `• Гостей: ${form.guests.value}`,
-          form.comment.value.trim() ? `• Комментарий: ${form.comment.value.trim()}` : ''
-        ].filter(Boolean).join('\n');
-
-        // 1. Автоматическая запись заявки в Google Таблицу на лист нужной квартиры со статусом «Ожидание»
-        sendBookingToGoogleSheet({
-          room: form.room.value,
-          name: form.name.value.trim(),
-          phone: form.phone.value.trim(),
-          tariff: currentTariff,
-          checkin: form.checkin.value,
-          checkout: form.checkout.value,
-          hourlyDate: hourlyDateInput ? hourlyDateInput.value : '',
-          hourlyDuration: (hourlyDurationSelect && hourlyDurationSelect.options[hourlyDurationSelect.selectedIndex]) ? hourlyDurationSelect.options[hourlyDurationSelect.selectedIndex].text : '',
-          guests: form.guests.value,
-          price: priceCalcText,
-          comment: form.comment.value.trim()
-        });
-
-        // 2. Мгновенная отправка Push-уведомления на телефон владельца через ntfy.sh
-        sendPushNotification({
-          name: form.name.value.trim(),
-          phone: form.phone.value.trim(),
-          room: form.room.value,
-          address: roomAddress,
-          tariffLine: tariffLine.replace(/^• /gm, ''),
-          guests: form.guests.value,
-          comment: form.comment.value.trim()
-        });
-
-        // 3. Подтверждение отправки и закрытие окна (без блокирующего браузерного popup alert)
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = `<span>✅ Заявка отправлена! Свяжемся за 5 мин</span>`;
-        submitBtn.className = 'w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 transition-all';
-
-        setTimeout(() => {
+        closeAllDatePickers();
+        setSubmitting(true);
+        submitBtn.textContent = 'Проверяем даты…';
+        try {
+          // Если гость долго заполнял форму, проверяем тот же интервал ещё раз.
+          await fetchBookedDates();
+          if (!checkDateAvailability()) {
+            dateError.scrollIntoView({ block: 'nearest' });
+            return;
+          }
+          const hourly = currentTariff === 'hourly';
+          const booking = {
+            room: selectedRoom.title,
+            name,
+            phone,
+            tariff: currentTariff,
+            checkin: hourly ? '' : checkinInput.value,
+            checkout: hourly ? '' : checkoutInput.value,
+            hourlyDate: hourly ? hourlyDateInput.value : '',
+            hourlyDuration: hourly ? hourlyDurationSelect.selectedOptions[0].text : '',
+            guests: guestsInput.value,
+            price: document.getElementById('summary-stay-calc').textContent.replace(/.*:\s*/, ''),
+            comment: fields.get('comment').trim()
+          };
+          submitBtn.textContent = 'Отправляем заявку…';
+          const bookingId = await sendBookingToGoogleSheet(booking);
+          sendPushNotification(booking, bookingId);
           closeModal(bookingModal);
-          form.reset();
-          submitBtn.disabled = false;
-          submitBtn.className = 'btn-sheen w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2';
-          applyRoomPreset(selectedRoom || ROOMS[0], true);
-          showBookingSuccessToast('Заявка успешно отправлена! Мы свяжемся с вами в течение 5 минут.');
-        }, 1200);
+          bookingForm.reset();
+          checkinInput.value = checkoutInput.value = hourlyDateInput.value = '';
+          setTariff('daily');
+          showBookingSuccessToast(`Заявка ${bookingId} получена. Администратор свяжется с вами для подтверждения брони.`);
+        } catch {
+          if (!bookingModal.classList.contains('is-open')) openModal(bookingModal);
+          showBookingError('Не удалось подтвердить получение заявки. Чтобы уточнить статус, позвоните по номеру', true);
+        } finally {
+          setSubmitting(false);
+        }
       });
 
       // Фоновая загрузка занятых дат при старте страницы
