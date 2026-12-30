@@ -217,10 +217,11 @@
       top: 0;
       left: 0;
       height: 3px;
-      width: 0%;
+      width: 100%;
+      transform: scaleX(0);
+      transform-origin: left center;
       background: linear-gradient(90deg, #357BE8 0%, #1055D6 60%, #0B1F44 100%);
       z-index: 60;
-      transition: width 90ms linear;
       pointer-events: none;
     }
     .dark #scroll-progress {
@@ -316,6 +317,7 @@
     .reveal.is-visible {
       opacity: 1;
       transform: translateY(0) scale(1);
+      will-change: auto;
     }
 
     /* Каскадное появление карточек каталога при переключении фильтра */
@@ -2292,39 +2294,136 @@
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.12, rootMargin: '0px 0px -24px 0px' });
+      }, { threshold: 0.05, rootMargin: '0px 0px 72px 0px' });
 
       els.forEach(el => io.observe(el));
     }
 
-    function updateActiveNav() {
-      const spyLinks = document.querySelectorAll('[data-spy-link]');
-      const aboutEl = document.getElementById('about');
-      const catalogEl = document.getElementById('catalog');
-      const apartmentsEl = document.getElementById('apartments');
-      const contactsEl = document.getElementById('contacts');
-      const headerEl = document.getElementById('site-header');
-      if (!catalogEl || !contactsEl) return;
+    function initPageScroll(scrollTopBtn) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const clampY = y => Math.max(0, Math.min(y, document.documentElement.scrollHeight - window.innerHeight));
+      const setY = top => window.scrollTo({ top, behavior: 'instant' });
+      let frame = 0;
+      let wheelTarget = null;
+      let trackpadUntil = 0;
 
-      const y = window.scrollY;
-      const offset = (headerEl ? headerEl.offsetHeight : 72) + 80;
-      const nearBottom = (window.innerHeight + y) >= (document.documentElement.scrollHeight - 40);
-
-      let activeId = '';
-      if (y > 40 && (nearBottom || (y + offset) >= contactsEl.offsetTop)) {
-        activeId = 'contacts';
-      } else if (apartmentsEl && apartmentsEl.getBoundingClientRect().top <= offset) {
-        activeId = 'apartments';
-      } else if (y > 40 && (y + offset) >= catalogEl.offsetTop) {
-        activeId = 'catalog';
-      } else if (aboutEl && y > 40 && (y + offset) >= aboutEl.offsetTop) {
-        activeId = 'about';
+      function stop() {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        wheelTarget = null;
       }
 
-      headerEl.classList.toggle('viewing-apartments', activeId === 'apartments');
-      spyLinks.forEach(link => {
-        link.classList.toggle('is-active', link.dataset.spyLink === activeId);
+      // Переход к разделу с учётом высоты шапки и длины пути.
+      function goTo(section) {
+        stop();
+        if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
+        section.focus({ preventScroll: true });
+        const from = window.scrollY;
+        const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+        const destination = () => clampY(window.scrollY + section.getBoundingClientRect().top - margin);
+        const distance = Math.abs(destination() - from);
+        if (reduced.matches || distance < 2) return setY(destination());
+
+        const duration = Math.min(960, 270 + Math.sqrt(distance) * 9);
+        const start = performance.now();
+        function step(now) {
+          const t = Math.max(0, Math.min(1, (now - start) / duration));
+          const eased = t * t * (3 - 2 * t);
+          setY(from + (destination() - from) * eased);
+          frame = t < 1 ? requestAnimationFrame(step) : 0;
+        }
+        frame = requestAnimationFrame(step);
+      }
+
+      document.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener('click', event => {
+          if (event.defaultPrevented || event.button !== 0 || reduced.matches ||
+              event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          const section = document.getElementById(link.hash.slice(1));
+          if (!section) return;
+          event.preventDefault();
+          if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+          goTo(section);
+        });
       });
+      scrollTopBtn.addEventListener('click', () => goTo(document.getElementById('top')));
+
+      // Сглаживаем отдельные шаги колеса. Тачпад, масштабирование и окна
+      // бронирования сохраняют управление прокруткой браузера.
+      window.addEventListener('wheel', event => {
+        const mode = event.deltaMode;
+        const dy = event.deltaY;
+        const time = performance.now();
+        if (mode === 0 && (event.deltaX || Math.abs(dy) < 48)) trackpadUntil = time + 180;
+        if (!event.cancelable || event.defaultPrevented || reduced.matches || !dy ||
+            event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.deltaX ||
+            time < trackpadUntil || document.body.classList.contains('is-locked') ||
+            event.target.closest?.('input, textarea, select, [contenteditable], .flatpickr-calendar')) {
+          stop();
+          return;
+        }
+        if (wheelTarget === null) stop();
+        const current = window.scrollY;
+        const delta = dy * (mode === 1 ? 18 : mode === 2 ? window.innerHeight : 1);
+        // При развороте колеса сразу отбрасываем накопленное движение.
+        const base = wheelTarget !== null && (wheelTarget - current) * delta > 0 ? wheelTarget : current;
+        wheelTarget = clampY(base + delta);
+        if (wheelTarget === current) return stop();
+        event.preventDefault();
+        if (frame) return;
+
+        let position = current;
+        let previous = time;
+        function glide(now) {
+          const elapsed = Math.max(0, now - previous);
+          previous = now;
+          position += (wheelTarget - position) * (1 - Math.exp(-elapsed / 68));
+          if (Math.abs(wheelTarget - position) < 0.75) {
+            setY(wheelTarget);
+            return stop();
+          }
+          setY(position);
+          frame = requestAnimationFrame(glide);
+        }
+        frame = requestAnimationFrame(glide);
+      }, { passive: false });
+
+      ['pointerdown', 'touchstart', 'keydown', 'popstate', 'hashchange', 'pagehide'].forEach(type => {
+        window.addEventListener(type, stop, { passive: true });
+      });
+      reduced.addEventListener?.('change', stop);
+    }
+
+    function initScrollStatus(scrollTopBtn) {
+      const header = document.getElementById('site-header');
+      const progress = document.getElementById('scroll-progress');
+      const spyLinks = document.querySelectorAll('[data-spy-link]');
+      const sections = Array.from(spyLinks, link => document.getElementById(link.dataset.spyLink))
+        .filter(Boolean).reverse();
+      let previousId;
+
+      function update() {
+        const y = window.scrollY;
+        const h = document.documentElement.scrollHeight - window.innerHeight;
+        const fraction = h > 0 ? Math.max(0, Math.min(y / h, 1)) : 0;
+        const offset = header.offsetHeight + 80;
+        let activeId = '';
+        if (y > 40) {
+          activeId = y >= h - 40 ? 'contacts'
+            : sections.find(section => section.getBoundingClientRect().top <= offset)?.id || '';
+        }
+
+        header.classList.toggle('is-scrolled', y > 12);
+        progress.style.transform = 'scaleX(' + fraction + ')';
+        scrollTopBtn.classList.toggle('is-visible', y > 420);
+        if (activeId === previousId) return;
+        previousId = activeId;
+        header.classList.toggle('viewing-apartments', activeId === 'apartments');
+        spyLinks.forEach(link => link.classList.toggle('is-active', link.dataset.spyLink === activeId));
+      }
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update, { passive: true });
+      update();
     }
 
     // =========================================================
@@ -2791,25 +2890,9 @@
       });
 
       // Прогресс скролла, шапка и кнопка «Наверх»
-      const header = document.getElementById('site-header');
-      const progress = document.getElementById('scroll-progress');
       const scrollTopBtn = document.getElementById('scroll-top-btn');
-
-      const onScroll = () => {
-        const y = window.scrollY;
-        header.classList.toggle('is-scrolled', y > 12);
-        const h = document.documentElement.scrollHeight - window.innerHeight;
-        progress.style.width = h > 0 ? `${(y / h) * 100}%` : '0%';
-        scrollTopBtn.classList.toggle('is-visible', y > 420);
-        updateActiveNav();
-      };
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', updateActiveNav, { passive: true });
-      onScroll();
-
-      scrollTopBtn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
+      initScrollStatus(scrollTopBtn);
+      initPageScroll(scrollTopBtn);
 
       // Модальные окна с блокировкой прокрутки и Escape
       const bookingModal = document.getElementById('booking-modal');
