@@ -750,20 +750,15 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-center">
           <div class="lg:col-span-7 space-y-3.5 sm:space-y-5">
           <!-- Заголовок и текст (укрупнённый на мобильных + компактные 5 звёзд со ссылкой на Яндекс Карты) -->
-          <div class="hero-stagger hero-stagger-2 space-y-2.5 sm:space-y-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <a href="#apartments" class="inline-flex items-center gap-1.5 min-h-[42px] px-2.5 sm:px-4 py-2 rounded-xl border border-brand-200 bg-white hover:bg-brand-100 text-brand-700 text-xs sm:text-sm font-bold transition-colors dark:bg-slate-800 dark:border-slate-700 dark:text-brand-300">
-                <i data-lucide="house" class="w-4 h-4"></i>
-                Квартиры посуточно Шахты
-                <i data-lucide="arrow-down" class="hidden sm:block w-4 h-4"></i>
-              </a>
+          <div class="hero-stagger hero-stagger-2 flex flex-col items-start gap-2.5 sm:gap-3.5">
+            <div class="flex lg:hidden">
               <a
                 href="https://yandex.ru/maps/org/u_arama/34994172858/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Рейтинг 5,0 на Яндекс Картах"
                 title="Открыть на Яндекс Картах"
-                class="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50/90 hover:bg-amber-100/90 border border-amber-200/80 transition-colors active:scale-95 shrink-0"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50/90 hover:bg-amber-100/90 border border-amber-200/80 transition-colors active:scale-95 shrink-0"
               >
                 <span class="inline-flex items-center gap-0.5 text-amber-500" aria-hidden="true">
                   <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i>
@@ -786,11 +781,16 @@
             </p>
           </div>
 
-          <!-- Главная кнопка перехода в каталог -->
-          <div class="hero-stagger hero-stagger-4 flex items-center pt-0.5 sm:pt-1">
-            <a href="#catalog" class="btn-sheen w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 min-h-[46px] sm:min-h-[48px] rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm sm:text-base font-semibold shadow-lg shadow-brand-600/25">
+          <!-- Переходы к каталогу и посуточным квартирам -->
+          <div class="hero-stagger hero-stagger-4 flex flex-col min-[448px]:flex-row gap-2.5 sm:gap-3 pt-0.5 sm:pt-1">
+            <a href="#catalog" class="btn-sheen inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 min-h-[46px] sm:min-h-[48px] rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm sm:text-base font-semibold shadow-lg shadow-brand-600/25">
               <span>Каталог</span>
               <i data-lucide="arrow-right" class="w-4 h-4 shrink-0"></i>
+            </a>
+            <a href="#apartments" class="inline-flex items-center justify-center gap-2 min-h-[46px] px-4 sm:px-5 py-2 rounded-2xl border border-brand-200 bg-white hover:bg-brand-100 text-brand-700 text-sm sm:text-base font-semibold transition-colors dark:bg-slate-800 dark:border-slate-700 dark:text-brand-300 dark:hover:bg-slate-700">
+              <i data-lucide="house" class="w-4 h-4 shrink-0"></i>
+              <span>Квартиры посуточно Шахты</span>
+              <i data-lucide="arrow-down" class="hidden sm:block w-4 h-4 shrink-0"></i>
             </a>
           </div>
 
