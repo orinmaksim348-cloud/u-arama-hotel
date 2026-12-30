@@ -63,6 +63,31 @@ function mockService(pushStatus = 200) {
   return { sheets, post, alerts, get: () => ctx.doGet() };
 }
 
+test('Карточки показывают телефон своего адреса, возврат к форме сохраняет две квартиры только для звонков', () => {
+  const phones = { sovetskaya: 'tel:+79044444491', tyumenskiy: 'tel:+79613047603' };
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .find(([, code]) => code.includes('function buildRoomCardHtml'))[1];
+  const page = html.replace(/<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>/g, '');
+  const header = page.match(/<header\b[\s\S]*?<\/header>/)[0];
+  assert.deepEqual([...header.matchAll(/href="(tel:[^"]+)"/g)].map(m => m[1]), Object.values(phones));
+  assert.doesNotMatch(page, /data-action="open-booking"|id="booking-form"|Забронировать/);
+  assert.equal(rooms.length, 7);
+  for (const enabled of [false, true]) {
+    const ctx = vm.createContext({ document: { addEventListener() {} }, ONLINE_BOOKING_ENABLED: enabled });
+    vm.runInContext(script, ctx);
+    for (const [i, room] of rooms.entries()) {
+      const card = ctx.buildRoomCardHtml(room, i);
+      if (enabled && !room.phoneOnly) {
+        assert.match(card, /data-action="open-booking"/);
+      } else {
+        const links = [...card.matchAll(/href="(tel:[^"]+)"/g)].map(m => m[1]);
+        assert.deepEqual(links, [phones[room.addressKey]], room.title);
+        assert.doesNotMatch(card, /open-booking|Забронировать/);
+      }
+    }
+  }
+});
+
 test('В календаре ровно пять гостиничных вариантов, заявки попадают на свои листы', () => {
   const { get, post, sheets } = mockService();
   const ids = ['studio-comfort', 'studio-loft', 'studio-loft-premium', 'room-2-comfort', 'room-3-comfort-plus'];

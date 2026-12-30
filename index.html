@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" class="scroll-smooth">
+<html lang="ru" class="scroll-smooth" data-booking="phone">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -40,9 +40,19 @@
   </script>
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <!-- Flatpickr (выбор дат с блокировкой и серым оформлением занятых дат) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script>
+    // Режим бронирования переключается в теге html: phone или online.
+    const ONLINE_BOOKING_ENABLED = document.documentElement.dataset.booking === 'online';
+    const calendarReady = ONLINE_BOOKING_ENABLED && new Promise(resolve => {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css';
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/flatpickr';
+      script.onload = script.onerror = resolve;
+      document.head.append(css, script);
+    });
+  </script>
   <style>
     :root {
       --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
@@ -661,6 +671,35 @@
       display: none;
     }
 
+    /* В узкой шапке оставляем логотип и два полных номера с адресами. */
+    @media (max-width: 519px) {
+      html:not([data-booking="online"]) #site-header .brand-caption {
+        display: none;
+      }
+    }
+    html:not([data-booking="online"]) #contact-phones a[href^="tel:"] {
+      min-height: 46px;
+      white-space: nowrap;
+      background: #1055D6;
+      border-color: #1055D6;
+      color: white;
+    }
+    html:not([data-booking="online"]) #contact-phones a[href^="tel:"]:hover {
+      background: #0C43AD;
+    }
+    html:not([data-booking="online"]) #contact-phones a[href^="tel:"] :is(svg, span) {
+      color: inherit;
+    }
+    @media (max-width: 374px) {
+      #contact-phones a[href^="tel:"] { justify-content: center; }
+      #contact-phones a[href^="tel:"] > span:last-child { display: none; }
+    }
+    .room-actions { container-type: inline-size; }
+    .room-actions > a { width: 100%; }
+    @container (min-width: 380px) {
+      .room-actions > a { width: auto; }
+    }
+
     /* Подчёркивание ссылок меню + активное состояние scroll-spy */
     .nav-link {
       position: relative;
@@ -716,30 +755,48 @@
   <header id="site-header" class="site-header fixed top-0 left-0 right-0 z-50 h-[64px] sm:h-[72px] bg-white/95 dark:bg-[#0B1220]/95 border-b border-brand-100/80 dark:border-slate-800">
     <div class="max-w-7xl mx-auto h-full px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-3">
       <!-- Фирменный логотип «У Арама» с Яндекс Карт -->
-      <a href="#top" class="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink group focus:outline-none">
+      <a href="#top" aria-label="У Арама — в начало страницы" class="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink group focus:outline-none">
         <div class="brand-logo-slot logo-frame w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white shadow-sm shadow-brand-900/10 ring-1 ring-slate-200/90 dark:ring-slate-700/80 flex items-center justify-center shrink-0"></div>
-        <div class="leading-tight min-w-0">
+        <div class="brand-caption leading-tight min-w-0">
           <div class="text-[15px] sm:text-[17px] font-extrabold text-brand-900 dark:text-white tracking-tight truncate">У Арама</div>
           <div class="text-[11px] sm:text-xs font-medium text-brand-600 dark:text-brand-400 truncate">Гостевой дом · Шахты</div>
         </div>
       </a>
 
       <!-- Навигация (десктоп) -->
-      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-brand-900/80 dark:text-slate-300" aria-label="Основная навигация">
+      <nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium text-brand-900/80 dark:text-slate-300" aria-label="Основная навигация">
         <a href="#about" data-spy-link="about" class="nav-link hover:text-brand-600 dark:hover:text-brand-400 transition-colors">О нас</a>
         <a href="#catalog" data-spy-link="catalog" class="nav-link hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Каталог</a>
         <a href="#apartments" data-spy-link="apartments" class="nav-link hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Квартиры посуточно Шахты</a>
         <a href="#contacts" data-spy-link="contacts" class="nav-link hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Контакты</a>
       </nav>
 
-      <button type="button" data-action="open-booking" class="btn-sheen inline-flex items-center gap-2 shrink-0 px-3 sm:px-4 py-2.5 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm shadow-brand-600/25">
-        <i data-lucide="calendar-check" class="w-4 h-4"></i>
-        <span>Забронировать</span>
-      </button>
-      <a id="apartment-call" href="tel:+79044444491" class="btn-sheen inline-flex items-center gap-2 shrink-0 px-3 sm:px-4 py-2.5 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm shadow-brand-600/25">
-        <i data-lucide="phone" class="w-4 h-4"></i>
-        <span>+7 904 444 44 91</span>
-      </a>
+      <div id="header-phones" data-calls-only class="grid grid-cols-2 gap-1.5 sm:gap-2 flex-1 min-[520px]:flex-none">
+        <a href="tel:+79044444491" aria-label="Позвонить в «У Арама», Советская, 94, +7 904 444 44 91" class="inline-flex items-center justify-center gap-2 min-h-[46px] rounded-xl px-1 sm:px-3 bg-brand-600 hover:bg-brand-700 transition-colors text-white whitespace-nowrap">
+          <i data-lucide="phone" class="hidden sm:block w-4 h-4 shrink-0"></i>
+          <span class="flex flex-col items-center sm:items-start">
+            <span class="text-[10px] sm:text-[11px] leading-4 font-medium text-brand-100">Советская, 94</span>
+            <span class="text-xs min-[360px]:text-[13px] sm:text-sm font-bold leading-[18px]">+7 904 444 44 91</span>
+          </span>
+        </a>
+        <a href="tel:+79613047603" aria-label="Позвонить в «Арт Апарт», Тюменский, 21, +7 961 304 76 03" class="inline-flex items-center justify-center gap-2 min-h-[46px] rounded-xl px-1 sm:px-3 bg-brand-600 hover:bg-brand-700 transition-colors text-white whitespace-nowrap">
+          <i data-lucide="phone" class="hidden sm:block w-4 h-4 shrink-0"></i>
+          <span class="flex flex-col items-center sm:items-start">
+            <span class="text-[10px] sm:text-[11px] leading-4 font-medium text-brand-100">Тюменский, 21</span>
+            <span class="text-xs min-[360px]:text-[13px] sm:text-sm font-bold leading-[18px]">+7 961 304 76 03</span>
+          </span>
+        </a>
+      </div>
+      <template data-booking-only>
+        <button type="button" data-action="open-booking" class="btn-sheen inline-flex items-center gap-2 shrink-0 px-3 sm:px-4 py-2.5 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm shadow-brand-600/25">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          <span>Забронировать</span>
+        </button>
+        <a id="apartment-call" href="tel:+79044444491" class="btn-sheen inline-flex items-center gap-2 shrink-0 px-3 sm:px-4 py-2.5 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-sm shadow-brand-600/25">
+          <i data-lucide="phone" class="w-4 h-4"></i>
+          <span>+7 904 444 44 91</span>
+        </a>
+      </template>
     </div>
   </header>
 
@@ -1209,6 +1266,7 @@
           </div>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium max-w-md">
             Все варианты с кондиционером, собственной кухней, чистым душем, Wi-Fi и бесплатной парковкой во дворе.
+            <span data-calls-only class="block mt-1.5 font-semibold text-brand-700 dark:text-brand-300">Свободные даты уточняйте по телефону в карточке.</span>
           </p>
         </div>
 
@@ -1242,7 +1300,7 @@
 
               <div>
                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Телефоны и мессенджеры</div>
-                <div class="space-y-3">
+                <div id="contact-phones" class="space-y-3">
                   <!-- У Арама · ул. Советская 94 -->
                   <div class="p-3 rounded-2xl bg-brand-50/80 dark:bg-slate-800/80 border border-brand-200/80 dark:border-slate-700 space-y-2.5">
                     <div class="text-xs font-bold text-brand-800 dark:text-brand-300">У Арама · ул. Советская 94</div>
@@ -1335,9 +1393,11 @@
               </div>
             </div>
 
-            <button type="button" data-action="open-booking" class="btn-sheen w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20">
-              Забронировать номер
-            </button>
+            <template data-booking-only>
+              <button type="button" data-action="open-booking" class="btn-sheen w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20">
+                Забронировать номер
+              </button>
+            </template>
           </div>
 
           <!-- Правая колонка: интерактивная карта от Яндекс -->
@@ -1416,6 +1476,7 @@
     <i data-lucide="arrow-up" class="w-4 h-4"></i>
   </button>
 
+  <template data-booking-only>
   <!-- Всплывающее уведомление об успешной отправке заявки (вместо системного алерта) -->
   <div
     id="booking-success-toast"
@@ -1660,6 +1721,8 @@
       </div>
     </div>
   </div>
+
+  </template>
 
   <!-- МОДАЛЬНОЕ ОКНО: ПРАВОВАЯ ИНФОРМАЦИЯ И СОГЛАШЕНИЯ -->
   <div id="legal-modal" class="modal-backdrop fixed inset-0 z-50 bg-brand-950/65 backdrop-blur-[4px] flex items-end sm:items-center justify-center p-0 sm:p-4" aria-hidden="true">
@@ -2127,13 +2190,13 @@
               <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${room.desc}</p>
             </div>
 
-            <div class="pt-4 border-t border-brand-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div class="room-actions pt-4 border-t border-brand-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div class="text-lg sm:text-xl font-extrabold text-brand-900 dark:text-white">${room.extraGuestPrice ? '' : 'от '}${room.price.toLocaleString('ru-RU')} ₽ <span class="text-xs font-normal text-slate-500 dark:text-slate-400">/ сутки</span></div>
                 ${priceNoteHtml}
               </div>
-              ${room.phoneOnly
-                ? `<a href="${contact.phoneHref}" aria-label="Позвонить по номеру ${contact.phone}, ${room.title}" class="btn-sheen inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold whitespace-nowrap">
+                ${!ONLINE_BOOKING_ENABLED || room.phoneOnly
+                  ? `<a href="${contact.phoneHref}" aria-label="Позвонить по номеру ${contact.phone}, ${room.title}" class="btn-sheen inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold whitespace-nowrap">
                     <i data-lucide="phone" class="w-4 h-4"></i>${contact.phone}
                   </a>`
                 : `<button type="button" data-action="open-booking" data-room-id="${room.id}" class="btn-sheen px-4 py-2.5 min-h-[44px] rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shrink-0">
@@ -2429,7 +2492,13 @@
     // =========================================================
     // 9. ИНИЦИАЛИЗАЦИЯ СТРАНИЦЫ
     // =========================================================
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (ONLINE_BOOKING_ENABLED) {
+        await calendarReady;
+        document.querySelectorAll('[data-calls-only]').forEach(el => el.remove());
+        document.querySelectorAll('template[data-booking-only]').forEach(el => el.replaceWith(el.content));
+      }
+
       // Вставляем фирменный векторный логотип «У Арама»
       document.querySelectorAll('.brand-logo-slot').forEach((slot, idx) => {
         slot.innerHTML = buildBrandLogoSvg(idx + 1);
@@ -2820,12 +2889,12 @@
         btn.addEventListener('click', () => syncGuestPills(btn.dataset.guestVal));
       });
 
-      togglePickerBtn.addEventListener('click', () => {
+      togglePickerBtn?.addEventListener('click', () => {
         const isHidden = pickerChips.classList.toggle('hidden');
         togglePickerBtn.textContent = isHidden ? 'Сменить номер' : 'Свернуть';
       });
 
-      pickerChips.addEventListener('click', e => {
+      pickerChips?.addEventListener('click', e => {
         const chip = e.target.closest('[data-pick-room]');
         if (!chip) return;
         const found = BOOKABLE_ROOMS.find(r => r.id === chip.dataset.pickRoom);
@@ -2836,13 +2905,14 @@
         }
       });
 
-      checkinPicker = initDatePicker(checkinDisplayInput, checkinInput, 'checkin-trigger-wrap');
-      checkoutPicker = initDatePicker(checkoutDisplayInput, checkoutInput, 'checkout-trigger-wrap');
-      hourlyPicker = initDatePicker(hourlyDateDisplayInput, hourlyDateInput, 'hourly-date-trigger-wrap');
-      document.querySelector('#booking-modal .modal-panel').addEventListener('scroll', closeAllDatePickers, { passive: true });
-      retryAvailability.addEventListener('click', () => fetchBookedDates(true));
-
-      applyRoomPreset(BOOKABLE_ROOMS[0], true);
+      if (ONLINE_BOOKING_ENABLED) {
+        checkinPicker = initDatePicker(checkinDisplayInput, checkinInput, 'checkin-trigger-wrap');
+        checkoutPicker = initDatePicker(checkoutDisplayInput, checkoutInput, 'checkout-trigger-wrap');
+        hourlyPicker = initDatePicker(hourlyDateDisplayInput, hourlyDateInput, 'hourly-date-trigger-wrap');
+        document.querySelector('#booking-modal .modal-panel').addEventListener('scroll', closeAllDatePickers, { passive: true });
+        retryAvailability.addEventListener('click', () => fetchBookedDates(true));
+        applyRoomPreset(BOOKABLE_ROOMS[0], true);
+      }
 
       renderRooms();
       renderAddressCards();
@@ -2947,10 +3017,10 @@
           content: `
             <div class="space-y-3">
               <h4 class="text-sm font-bold text-brand-900 dark:text-white">1. Предмет соглашения</h4>
-              <p>Сайт предоставляет пользователям информационные материалы об условиях размещения в гостевом доме «У Арама» и техническую возможность отправки заявки на бронирование.</p>
+              <p>На сайте можно посмотреть варианты размещения, цены и контакты гостевых домов «У Арама» и «Арт Апарт».</p>
 
               <h4 class="text-sm font-bold text-brand-900 dark:text-white">2. Бронирование</h4>
-              <p>Отправка заявки через сайт является предварительным запросом. Бронирование считается окончательно подтверждённым после согласования с администратором гостевого дома по телефону или через мессенджеры.</p>
+              <p>${ONLINE_BOOKING_ENABLED ? 'Отправка заявки через сайт является предварительным запросом.' : 'Для уточнения свободных дат и бронирования позвоните по номеру в карточке выбранного объекта.'} Бронирование считается окончательно подтверждённым после согласования с администратором гостевого дома по телефону или через мессенджеры.</p>
 
               <h4 class="text-sm font-bold text-brand-900 dark:text-white">3. Актуальность сведений</h4>
               <p>Администрация гостевого дома предпринимает все меры для поддержания актуальности информации о ценах, планировках и наличии свободных номеров.</p>
@@ -3021,7 +3091,7 @@
         }
 
         const bookBtn = e.target.closest('[data-action="open-booking"]');
-        if (bookBtn) {
+        if (ONLINE_BOOKING_ENABLED && bookBtn) {
           if (submitting) {
             openModal(bookingModal);
             return;
@@ -3072,6 +3142,9 @@
           document.querySelectorAll('.modal-backdrop.is-open').forEach(closeModal);
         }
       });
+
+      // В режиме звонков не подключаем отправку заявок и не обращаемся к таблице.
+      if (!ONLINE_BOOKING_ENABLED) return;
 
       let successTimer;
       function showBookingSuccessToast(result) {
